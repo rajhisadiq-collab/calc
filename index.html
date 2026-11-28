@@ -65,6 +65,10 @@ button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radi
 .debt.closed h3 span{color:var(--done)}
 .hint{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}.hint button{min-height:36px;padding:4px 10px;font-size:14px;margin:6px 0 0 6px}
 .add{color:var(--brick)}
+details{margin:0 0 14px}summary{cursor:pointer;font-weight:600;color:var(--brick);min-height:44px;display:flex;align-items:center}
+.sugg{display:grid;gap:6px;max-height:420px;overflow:auto}
+.sg{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;text-align:start;align-items:center;padding:8px 10px;font-weight:400}
+.sg b{font-size:18px;color:var(--brick)}.sg span{font-size:13px;line-height:1.5}.sg small{color:var(--mute)}.sg.on{border-color:var(--brick);background:var(--soft)}
 .grp{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:700;font-size:18px}.grp small{font-weight:400;color:var(--mute);font-size:14px;white-space:nowrap}.grp i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
@@ -144,6 +148,7 @@ tr.now td{background:var(--soft);font-weight:600}td.z{color:var(--line)}
     <h2 id="nowH">دفعات هذا الشهر</h2>
     <label for="thisM" style="margin-top:0">قداش عندك هالشهر للديون؟ (د.ل)</label>
     <input id="thisM" class="budget" type="number" inputmode="decimal" min="0" step="10" style="margin-bottom:12px">
+    <details id="sgBox"><summary>اقتراحات: شن تقدر تخلص بـ 100 لين 1,500</summary><div class="sugg" id="sugg"></div></details>
     <div class="pay" id="nowPay"></div>
     <div class="row mt"><button class="pri" id="logMonth">سجّلت دفعات الشهر هذا</button></div>
   </div>
@@ -241,35 +246,31 @@ const findSame=(name,except)=>S.debts.filter(d=>d.id!==except&&norm(d.name)===no
 const curAmt=()=>S.cur&&S.cur.ym===S.start&&S.cur.a>=0?+S.cur.a:+S.budget;
 let q='';
 
+// Nice amounts: a partial payment is a multiple of STEP and at least MINP; closing a debt pays its exact balance.
+// Whatever can't form a decent payment carries over to next month instead of being sprinkled as crumbs.
+const STEP=50;
 function sim(budget,strat,first){
   const act=S.debts.map((d,i)=>({id:d.id,b:bal(d),min:+d.min||0,i,c:+(d.cat??3)})).filter(x=>x.b>0.004);
-  const rows=[],end={};
-  if(!act.length)return{rows,end,ok:true};
-  if(!(budget>0))return{rows,end,ok:false};
-  if(first!=null&&!(first>0))first=null;
+  const rows=[],end={},carry=[];
+  if(!act.length)return{rows,end,carry,ok:true};
+  if(!(budget>0))return{rows,end,carry,ok:false};
+  if(first!=null&&!(first>=0))first=null;
   const live=()=>act.filter(x=>x.b>0.004);
-  const give=(r,x,p)=>{x.b-=p;r[x.id]=(r[x.id]||0)+p;return p};
-  let m=0;
+  const ord=strat==='small'?(a,b)=>a.b-b.b||a.i-b.i:strat==='big'?(a,b)=>b.b-a.b||a.i-b.i:(a,b)=>a.c-b.c||a.i-b.i;
+  let m=0,left=0;
   while(live().length&&m<600){
-    let left=m===0&&first!=null?first:budget;const r={};
-    for(const x of live()){const p=Math.min(x.min,x.b,left);if(p>0)left-=give(r,x,p)}
-    let guard=0;
-    while(left>0.004&&live().length&&guard++<500){
-      const L=live();
-      if(strat==='prop'){
-        const tot=L.reduce((a,x)=>a+x.b,0);
-        if(left>=tot){for(const x of L)left-=give(r,x,x.b)}
-        else{let g=0;for(const x of L){const p=Math.floor(left*x.b/tot);if(p>0)g+=give(r,x,p)}left-=g;
-          L.sort((a,b)=>b.b-a.b);const x=L.find(y=>y.b>0.004);if(x)left-=give(r,x,Math.min(left,x.b))}
-      }else{
-        L.sort(strat==='small'?(a,b)=>a.b-b.b||a.i-b.i:strat==='big'?(a,b)=>b.b-a.b||a.i-b.i:(a,b)=>a.c-b.c||a.i-b.i);
-        left-=give(r,L[0],Math.min(left,L[0].b));
-      }
-    }
+    left+=m===0&&first!=null?first:budget;const r={};
+    const MINP=left>=100?100:STEP;
+    const give=(x,p)=>{p=Math.min(p,x.b);x.b-=p;r[x.id]=(r[x.id]||0)+p;left-=p;if(x.b<0.005)x.b=0};
+    const nice=(x,p)=>{if(p>=x.b-0.004){give(x,x.b);return}p=Math.floor(p/STEP)*STEP;if(x.b-p<MINP)p=Math.floor((x.b-MINP)/STEP)*STEP;if(p>=MINP||(r[x.id]&&p>=STEP))give(x,p)};
+    for(const x of live())if(x.min>0&&left>0.004)give(x,Math.min(x.min,left));
+    if(strat==='prop'){const L=live(),tot=L.reduce((a,x)=>a+x.b,0),pool=left;
+      if(pool>=tot)L.forEach(x=>give(x,x.b));else for(const x of L)nice(x,pool*x.b/tot)}
+    for(const x of live().sort(strat==='prop'?(a,b)=>a.b-b.b:ord)){if(left<STEP&&left<x.b-0.004)continue;nice(x,left)}
     for(const x of act)if(x.b<=0.004&&end[x.id]==null)end[x.id]=m;
-    rows.push(r);m++;
+    rows.push(r);carry.push(left>0.004?left:0);m++;
   }
-  return{rows,end,ok:!live().length};
+  return{rows,end,carry,ok:!live().length};
 }
 
 function need(){
@@ -314,7 +315,13 @@ function render(){
   const r0=R.rows[0]||{};
   $('#nowH').textContent='دفعات '+mL(S.start);
   const items=S.debts.filter(d=>r0[d.id]);
-  $('#nowPay').innerHTML=items.length?items.map(d=>`<div><span>${esc(d.name)}</span><b>${f(r0[d.id])} د.ل</b></div>`).join('')+`<div style="border:0"><b>المجموع</b><b>${f(items.reduce((a,d)=>a+r0[d.id],0))} د.ل</b></div>`:'<div class="empty" style="border:0">ما فيش دفعات</div>';
+  const c0=R.carry[0]||0;
+  $('#nowPay').innerHTML=(items.length?items.map(d=>`<div><span>${esc(d.name)}${R.end[d.id]===0?' <small style="color:var(--brick)">يتسكّر ✓</small>':''}</span><b>${f(r0[d.id])} د.ل</b></div>`).join('')+`<div style="border:0"><b>المجموع</b><b>${f(items.reduce((a,d)=>a+r0[d.id],0))} د.ل</b></div>`:'<div class="empty" style="border:0">المبلغ صغير على دفعة محترمة</div>')
+    +(c0?`<div class="hint" style="display:block">يبقى معاك <b>${f(c0)} د.ل</b> — ما يكفيش لدفعة محترمة، ينقل للشهر الجاي.</div>`:'');
+  const PRE=[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500],ca=curAmt();
+  $('#sugg').innerHTML=open.length?PRE.map(a=>{const x=sim(+S.budget,S.strat,a),r=x.rows[0]||{},cl=[],pt=[];
+    for(const d of S.debts)if(r[d.id])(x.end[d.id]===0?cl:pt).push(d);
+    return`<button class="sg${a===ca?' on':''}" data-amt="${a}"><b>${f(a)}</b><span>${cl.length?'تسكّر: '+cl.map(d=>esc(d.name)).join('، '):''}${cl.length&&pt.length?'<br>':''}${pt.length?'دفعة: '+pt.map(d=>esc(d.name)+' '+f(r[d.id])).join('، '):''}${!cl.length&&!pt.length?'يتجمع للشهر الجاي':''}${x.carry[0]?` <small>(يبقى ${f(x.carry[0])})</small>`:''}</span></button>`}).join(''):'';
   $('#logMonth').style.display=items.length?'':'none';
 
   const names={small:'الأصغر أولاً',prop:'بالتناسب',big:'الأكبر أولاً',order:'حسب الأولوية'};
@@ -335,7 +342,7 @@ function render(){
   const G={};for(const d of S.debts)(G[norm(d.name)]=G[norm(d.name)]||[]).push(d);
   $('#dups').innerHTML=Object.values(G).filter(g=>g.length>1).map(g=>`<div class="warn" style="margin:0 0 12px">«${esc(g[0].name)}» مسجل ${g.length} مرات (${g.map(d=>f(bal(d))).join(' + ')} د.ل). لو نفس الشخص، دمجهم في دين واحد باش ياخذ دفعة وحدة. <div class="row" style="margin-top:8px"><button class="pri" data-act="merge" data-id="${g.map(d=>d.id).join(',')}">دمجهم</button></div></div>`).join('');
   const nmap=Object.fromEntries(S.debts.map(d=>[d.id,d.name])),lim=showAll?R.rows.length:12;
-  $('#sched').innerHTML=R.ok&&R.rows.length?R.rows.slice(0,lim).map((r,k)=>`<div class="${k===0?'now':''}"><span>${mL(addM(S.start,k))}</span><b>${f(Object.values(r).reduce((a,b)=>a+b,0))} د.ل</b><p>${Object.entries(r).map(([id,v])=>`<span>${esc(nmap[id])}: <b>${f(v)}</b></span>`).join(' ')}</p></div>`).join(''):'<div class="empty" style="border:0">الجدول يبان لما تضيف ديون وميزانية.</div>';
+  $('#sched').innerHTML=R.ok&&R.rows.length?R.rows.slice(0,lim).map((r,k)=>`<div class="${k===0?'now':''}"><span>${mL(addM(S.start,k))}</span><b>${f(Object.values(r).reduce((a,b)=>a+b,0))} د.ل</b><p>${Object.entries(r).map(([id,v])=>`<span>${esc(nmap[id])}: <b>${f(v)}</b></span>`).join(' ')}${R.carry[k]?`<span>· يتجمع ${f(R.carry[k])}</span>`:''}</p></div>`).join(''):'<div class="empty" style="border:0">الجدول يبان لما تضيف ديون وميزانية.</div>';
   $('#more').style.display=R.ok&&R.rows.length>12?'':'none';$('#more').textContent=showAll?'عرض أول 12 شهر':`عرض كل الأشهر (${R.rows.length})`;
   const nm=id=>(S.debts.find(d=>d.id===id)||{}).name||'محذوف';
   const ev=[...S.pays.map(p=>({...p,k:'p'})),...S.adds.map(p=>({...p,k:'a'}))].filter(p=>!q||norm(nm(p.d)).includes(q)).sort((a,b)=>(b.t||'').localeCompare(a.t||''));
@@ -402,8 +409,9 @@ $('#start').onchange=e=>{if(okYM(e.target.value)){S.start=e.target.value;save()}
 $('#target').onchange=e=>{S.target=okYM(e.target.value)?e.target.value:'';save()};
 $('#logMonth').onclick=()=>{const R=sim(+S.budget,S.strat,curAmt()),r=R.rows[0];if(!r)return;keep();
   for(const[k,v]of Object.entries(r))S.pays.push({id:uid(),d:k,a:v,t:today,n:'دفعة '+mL(S.start)});
-  S.start=addM(S.start,1);S.cur=null;save();toast('تم تسجيل دفعات الشهر')};
+  const cf=R.carry[0]||0;S.start=addM(S.start,1);S.cur=cf?{ym:S.start,a:+S.budget+cf}:null;save();toast('تم تسجيل دفعات الشهر')};
 $('#thisM').addEventListener('input',e=>{S.cur={ym:S.start,a:Math.max(0,+e.target.value||0)};S.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(x){}clearTimeout(tmr);tmr=setTimeout(push,1200);render()});
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('[data-amt]');if(!b)return;S.cur={ym:S.start,a:+b.dataset.amt};$('#thisM').value=b.dataset.amt;save()});
 $('#q').addEventListener('input',e=>{q=norm(e.target.value);render()});
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('تم النسخ — خليها في الملاحظات عندك')}catch(e){const t=$('#impTxt');t.style.display='block';t.value=JSON.stringify(S);t.select();toast('انسخ النص من المربع')}};
 $('#imp').onclick=()=>{const t=$('#impTxt');if(t.style.display!=='block'||!t.value.trim()){t.style.display='block';t.value='';t.focus();return}
