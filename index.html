@@ -59,7 +59,18 @@ button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radi
 .mon b{white-space:nowrap}.mon p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
 .mon p span{white-space:nowrap;margin-inline-end:10px}
 .pay{display:grid;gap:8px}.pay div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0}.pay b{white-space:nowrap}
-.debts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.debts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+.gc{padding:6px 14px 8px}.gc .grp{margin:8px 0 4px}
+.dr{border-top:1px solid var(--line)}.grp+.dr{border-top:0}
+.dh{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0 6px;cursor:pointer;min-height:52px}
+.dh:focus-visible{outline:2px solid var(--brick);outline-offset:2px;border-radius:6px}
+.dn,.da{display:flex;flex-direction:column;min-width:0}.da{align-items:flex-end;flex:none}
+.dn b{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn small,.da small{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.da b{font-size:17px;color:var(--brick);white-space:nowrap}.closed .da b{color:var(--done)}
+.bar{height:4px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:10px}.bar i{display:block;height:100%;background:var(--done)}
+.ex p{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.acts{display:flex;gap:6px;margin-bottom:12px}.acts button{flex:1;padding:6px 4px;font-size:14px}
 .debt h3{margin:0;font-size:19px;display:flex;justify-content:space-between;gap:8px}.debt h3 span{white-space:nowrap;color:var(--brick)}
 .debt p{margin:4px 0;color:var(--mute);font-size:14px}.debt{padding:14px 16px}.debt .meter{height:6px;margin:10px 0 2px}.debt .row{margin-top:8px;gap:6px;flex-wrap:nowrap}.debt .row button{flex:1;padding:6px 4px;font-size:14px}
 .debt.closed h3 span{color:var(--done)}
@@ -230,7 +241,7 @@ const LS='debtplan.v1';
 try{const j=localStorage.getItem(LS);if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
 if(!okYM(S.start))S.start=curYM;if(!Array.isArray(S.adds))S.adds=[];
 
-let showAll=false,ref=null,saving=false,again=false,tmr;
+let openId=null,showAll=false,ref=null,saving=false,again=false,tmr;
 const setSync=t=>$('#sync').textContent=t;
 function save(){S.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(tmr);tmr=setTimeout(push,800);render()}
 async function push(){if(!ref)return;if(saving){again=true;return}saving=true;setSync('جاري الحفظ…');
@@ -329,13 +340,13 @@ function render(){
     return`<tr class="${k===S.strat?'on':''}"><td>${names[k]}</td><td>${x.ok&&e.length?mL(addM(S.start,Math.min(...e))):'—'}</td><td>${x.ok&&e.length?(e.reduce((a,b)=>a+b+1,0)/e.length).toFixed(1)+' شهر':'—'}</td></tr>`}).join('')+'</tbody>':'<tr><td class="empty">—</td></tr>';
 
   const CN=['ضروري','مدايبا ما نعطلش بيه','متى ما نقدر','بدون تصنيف'],CC=['#c8371e','#d9a400','#4a8a5c','#9a948c'];
-  const card=(d,i)=>{const T=total(d),b=bal(d),p=T?(1-b/T)*100:0,na=S.adds.filter(x=>x.d===d.id).length;
-    return`<div class="card debt${b<=0.004?' closed':''}"><h3>${esc(d.name)}<span>${b<=0.004?'خالص ✓':f(b)+' د.ل'}</span></h3>
-    <div class="meter"><i style="width:${p}%"></i></div>
-    <p>من أصل ${f(T)} د.ل${na?` (انضاف عليه ${na} مرة)`:''} · دفعت ${f(paid(d.id))}${+d.min?' · قسط '+f(d.min):''}${okYM(d.due)?' · قبل '+mL(d.due):''}</p>${d.note?`<p>${esc(d.note)}</p>`:''}
-    <div class="row"><button data-act="pay" data-id="${d.id}">دفعة</button><button data-act="edit" data-id="${d.id}">تعديل</button>${S.strat==='order'?`<button data-act="up" data-i="${i}" aria-label="أولوية أعلى">↑</button><button data-act="down" data-i="${i}" aria-label="أولوية أقل">↓</button>`:''}<button data-act="del" data-id="${d.id}">حذف</button></div></div>`};
+  const card=(d,i)=>{const T=total(d),b=bal(d),p=T?(1-b/T)*100:0,na=S.adds.filter(x=>x.d===d.id).length,op=openId===d.id;
+    return`<div class="dr${b<=0.004?' closed':''}${op?' op':''}"><button class="dh" data-act="tog" data-id="${d.id}" aria-expanded="${op}"><span class="dn"><b>${esc(d.name)}</b>${d.note?`<small>${esc(d.note)}</small>`:''}</span><span class="da"><b>${b<=0.004?'خالص ✓':f(b)}</b><small>${p>0.5?Math.round(p)+'% مدفوع':'د.ل'}</small></span></button>
+    <div class="bar"><i style="width:${p}%"></i></div>
+    ${op?`<div class="ex"><p>من أصل ${f(T)} د.ل${na?` (انضاف عليه ${na} مرة)`:''} · دفعت ${f(paid(d.id))}${+d.min?' · قسط '+f(d.min):''}${okYM(d.due)?' · قبل '+mL(d.due):''}</p>
+    <div class="acts"><button class="pri" data-act="pay" data-id="${d.id}">دفعة</button><button data-act="edit" data-id="${d.id}">تعديل</button>${S.strat==='order'?`<button data-act="up" data-i="${i}" aria-label="أولوية أعلى">↑</button><button data-act="down" data-i="${i}" aria-label="أولوية أقل">↓</button>`:''}<button data-act="del" data-id="${d.id}">حذف</button></div></div>`:''}</div>`};
   $('#debts').innerHTML=S.debts.length?[0,1,2,3].map(c=>{const L=S.debts.map((d,i)=>[d,i]).filter(([d])=>+(d.cat??3)===c&&(!q||norm(d.name).includes(q)||norm(d.note).includes(q)));if(!L.length)return'';
-    return`<div class="grp"><span><i style="background:${CC[c]}"></i>${CN[c]}</span><small>${L.length} · باقي ${f(L.reduce((a,[d])=>a+bal(d),0))} د.ل</small></div>`+L.map(([d,i])=>card(d,i)).join('')}).join('')
+    return`<div class="card gc"><div class="grp"><span><i style="background:${CC[c]}"></i>${CN[c]}</span><small>${L.length} · ${f(L.reduce((a,[d])=>a+bal(d),0))} د.ل</small></div>`+L.map(([d,i])=>card(d,i)).join('')+'</div>'}).join('')
     +(q&&!S.debts.some(d=>norm(d.name).includes(q)||norm(d.note).includes(q))?`<div class="card empty" style="grid-column:1/-1">ما لقيتش «${esc($('#q').value)}» <div class="row mt" style="justify-content:center"><button class="pri" data-act="addq">+ سجله كدين جديد</button></div></div>`:'')
     :`<div class="card empty">ما فيش ديون مسجلة. <div class="row mt" style="justify-content:center"><button class="pri" data-act="add">+ ضيف أول دين</button><button data-act="demo">جرب بمثال</button></div></div>`;
 
@@ -382,6 +393,7 @@ $('#fP').onsubmit=e=>{e.preventDefault();const d=S.debts.find(x=>x.id===$('#pDeb
   S.pays.push({id:uid(),d:d.id,a:Math.min(a,bal(d)),t:$('#pDate').value||today,n:$('#pNote').value.trim()});closeS();save();toast(bal(d)<=0.004?`خلصت دين ${d.name} ✓`:'تم تسجيل الدفعة')};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,i=+b.dataset.i;
+  if(a==='tog'){openId=openId===id?null:id;render();return}
   if(a==='add')openDebt();
   else if(a==='pay')openPay(id);
   else if(a==='edit')openDebt(S.debts.find(d=>d.id===id));
