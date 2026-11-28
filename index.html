@@ -230,7 +230,7 @@ tr.now td{background:var(--soft);font-weight:600}td.z{color:var(--line)}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;padding-bottom:24px">إصدار 1.9</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;padding-bottom:24px">إصدار 2.0</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -344,7 +344,10 @@ function render(){
   const c0=R.carry[0]||0;
   const mo=MO(),pk=new Set(mo.pick);
   $('#nowPay').innerHTML=(items.length?items.map(d=>{const left=bal(d)-r0[d.id];return`<div><span>${esc(d.name)}${pk.has(d.id)?' <small class="tag">اخترته</small>':''}<br><small style="color:${left<0.005?'var(--brick)':'var(--mute)'}">${left<0.005?'يتسكّر ✓':'بيفضل عليك '+f(left)+' د.ل'}</small></span><span class="pr"><b>${f(r0[d.id])} د.ل</b>${pk.has(d.id)?`<button class="mini" data-act="unpick" data-id="${d.id}">شيله</button>`:`<button class="mini" data-act="skip" data-id="${d.id}">أجّل</button>`}</span></div>`}).join('')+`<div style="border:0"><b>المجموع</b><b>${f(items.reduce((a,d)=>a+r0[d.id],0))} د.ل</b></div>`:'<div class="empty" style="border:0">المبلغ صغير على دفعة محترمة</div>')
-    +(c0?`<p class="hint">يبقى معاك <b>${f(c0)} د.ل</b> — ما يكفيش لدفعة محترمة، ينقل للشهر الجاي.</p>`:'')
+    +(()=>{if(!c0)return'';const allDone=open.every(d=>bal(d)-(r0[d.id]||0)<0.005);
+      if(allDone)return`<p class="hint" style="background:var(--soft)">🎉 المبلغ هذا يسكّر <b>كل ديونك</b>، ويفضل معاك <b>${f(c0)} د.ل</b> زيادة.</p>`;
+      if(c0>=100)return`<p class="hint">يفضل معاك <b>${f(c0)} د.ل</b> ما توزعتش، لأن الباقين مؤجلين هالشهر. رجّع حد منهم أو ضيف شخص.</p>`;
+      return`<p class="hint">يبقى معاك <b>${f(c0)} د.ل</b> — ما يكفيش لدفعة محترمة، ينقل للشهر الجاي.</p>`})()
     +(mo.skip.length?`<details class="skd"${skOpen?' open':''}><summary>مؤجلين هالشهر (${mo.skip.length}) <small>${skOpen?'— اضغط للإخفاء':'— اضغط للعرض'}</small></summary><p class="hint" style="margin-top:4px">${mo.skip.map(id=>{const d=S.debts.find(x=>x.id===id);return d?`<span class="chip">${esc(d.name)} <button class="mini" data-act="unskip" data-id="${id}">رجّعه</button></span>`:''}).join(' ')}</p></details>`:'')
     +(()=>{const oth=open.filter(d=>!r0[d.id]&&!mo.skip.includes(d.id));return oth.length?`<select id="pickSel" class="mt" aria-label="ضيف شخص هالشهر"><option value="">+ ضيف شخص تخلصه هالشهر…</option>${oth.map(d=>`<option value="${d.id}">${esc(d.name)} — باقي ${f(bal(d))}</option>`).join('')}</select>`:''})();
   const PRE=[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500],ca=curAmt();
@@ -441,7 +444,7 @@ $('#start').onchange=e=>{if(okYM(e.target.value)){S.start=e.target.value;save()}
 $('#target').onchange=e=>{S.target=okYM(e.target.value)?e.target.value:'';save()};
 $('#logMonth').onclick=()=>{const R=sim(+S.budget,S.strat,curAmt(),MO()),r=R.rows[0];if(!r)return;keep();
   for(const[k,v]of Object.entries(r))S.pays.push({id:uid(),d:k,a:v,t:today,n:'دفعة '+mL(S.start)});
-  const cf=R.carry[0]||0;S.start=addM(S.start,1);S.cur=cf?{ym:S.start,a:+S.budget+cf}:null;S.mo=null;save();toast('تم تسجيل دفعات الشهر')};
+  const cf=R.rows.length>1?(R.carry[0]||0):0;S.start=addM(S.start,1);S.cur=cf?{ym:S.start,a:+S.budget+cf}:null;S.mo=null;save();toast('تم تسجيل دفعات الشهر')};
 $('#thisM').addEventListener('input',e=>{S.cur={ym:S.start,a:Math.max(0,+e.target.value||0)};S.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(x){}clearTimeout(tmr);tmr=setTimeout(push,1200);render()});
 $('#nowPay').addEventListener('toggle',e=>{if(!e.target.classList||!e.target.classList.contains('skd'))return;skOpen=e.target.open;try{localStorage.setItem('debtplan.skOpen',skOpen?'1':'0')}catch(x){}const sm=e.target.querySelector('summary small');if(sm)sm.textContent=skOpen?'— اضغط للإخفاء':'— اضغط للعرض'},true);
 $('#nowPay').addEventListener('change',e=>{if(e.target.id!=='pickSel'||!e.target.value)return;const id=e.target.value,mo=MO();
@@ -492,7 +495,7 @@ lock();
 }
 </script>
 <script>
-{const V='1.9';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+{const V='2.0';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>
