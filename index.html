@@ -226,7 +226,7 @@ tr.now td{background:var(--soft);font-weight:600}td.z{color:var(--line)}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;padding-bottom:24px">إصدار 1.6</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;padding-bottom:24px">إصدار 1.7</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -484,6 +484,11 @@ lock();
     else if(S.debts.length||S.pays.length)push();else setSync('محفوظ في حسابك ✓');
   }catch(e){clearTimeout(t);setSync('محفوظ على هذا الجهاز')}})();
 }
+</script>
+<script>
+// auto-update: if a newer build is on the server, reload with a cache-busting query
+{const V='1.7';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>
 </html>
