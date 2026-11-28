@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="حاسبة">
+<meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,6 +36,8 @@ h2{font-size:22px;margin:0 0 14px;font-weight:700}
 .meter{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:14px 0 4px}.meter i{display:block;height:100%;background:var(--done)}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+input[type=month],input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:start;line-height:1.4}
+input::-webkit-date-and-time-value{text-align:start}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brick);outline-offset:1px}
 .budget{font-size:30px;font-weight:700;padding:8px 14px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -58,7 +61,7 @@ button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radi
 .mon>div.now{background:var(--soft);margin:0 -10px;padding:10px;border-radius:8px}
 .mon b{white-space:nowrap}.mon p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
 .mon p span{white-space:nowrap;margin-inline-end:10px}
-.pay{display:grid;gap:8px}.pay div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0}.pay b{white-space:nowrap}
+.pay{display:grid;gap:8px}.pay div{display:flex;justify-content:space-between;align-items:center;gap:10px;line-height:1.35;border-bottom:1px dashed var(--line);padding:6px 0}.pay b{white-space:nowrap}
 .debts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
 .gc{padding:6px 14px 8px}.gc .grp{margin:8px 0 4px}
 .dr{border-top:1px solid var(--line)}.grp+.dr{border-top:0}
@@ -140,7 +143,7 @@ tr.now td{background:var(--soft);font-weight:600}td.z{color:var(--line)}
     </div>
     <div class="two">
       <div><label for="start">أول شهر دفع</label><input id="start" type="month"></div>
-      <div><label for="target">نبي نخلص قبل</label><input id="target" type="month"></div>
+      <div><label for="target">نبي نخلص قبل</label><input id="target" type="month"><small id="tgHint" style="color:var(--mute);font-size:12px">اختياري — اختار شهر</small></div>
     </div>
     <div id="need" class="warn" style="display:none"></div>
   </div>
@@ -220,6 +223,7 @@ tr.now td{background:var(--soft);font-weight:600}td.z{color:var(--line)}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
+<p style="text-align:center;color:var(--mute);font-size:12px;padding-bottom:24px">إصدار 1.5</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -297,7 +301,7 @@ function render(){
   const tot=S.debts.reduce((a,d)=>a+total(d),0),rem=S.debts.reduce((a,d)=>a+bal(d),0),pd=tot-rem;
   const R=sim(+S.budget,S.strat,curAmt()),n=R.rows.length,fin=n?addM(S.start,n-1):S.start;
   const open=S.debts.filter(d=>bal(d)>0.004);
-  if(document.activeElement!==$('#budget'))$('#budget').value=S.budget;$('#start').value=S.start;$('#target').value=S.target||'';
+  if(document.activeElement!==$('#budget'))$('#budget').value=S.budget;$('#start').value=S.start;$('#target').value=S.target||'';$('#tgHint').style.display=S.target?'none':'';
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.strat));
   $('#res').innerHTML=!S.debts.length?'<div class="big" style="font-size:44px">ابدأ بأول دين</div><p class="sub">ضيف لمين عليك وقداش، وحط المبلغ اللي تقدر تدفعه كل شهر.</p>'
     :!open.length?'<div class="big" style="font-size:52px">خالص ✓</div><p class="sub">ما عليك حتى دينار لحد.</p>'
@@ -327,12 +331,12 @@ function render(){
   $('#nowH').textContent='دفعات '+mL(S.start);
   const items=S.debts.filter(d=>r0[d.id]);
   const c0=R.carry[0]||0;
-  $('#nowPay').innerHTML=(items.length?items.map(d=>`<div><span>${esc(d.name)}${R.end[d.id]===0?' <small style="color:var(--brick)">يتسكّر ✓</small>':''}</span><b>${f(r0[d.id])} د.ل</b></div>`).join('')+`<div style="border:0"><b>المجموع</b><b>${f(items.reduce((a,d)=>a+r0[d.id],0))} د.ل</b></div>`:'<div class="empty" style="border:0">المبلغ صغير على دفعة محترمة</div>')
+  $('#nowPay').innerHTML=(items.length?items.map(d=>{const left=bal(d)-r0[d.id];return`<div><span>${esc(d.name)}<br><small style="color:${left<0.005?'var(--brick)':'var(--mute)'}">${left<0.005?'يتسكّر ✓':'بيفضل عليك '+f(left)+' د.ل'}</small></span><b>${f(r0[d.id])} د.ل</b></div>`}).join('')+`<div style="border:0"><b>المجموع</b><b>${f(items.reduce((a,d)=>a+r0[d.id],0))} د.ل</b></div>`:'<div class="empty" style="border:0">المبلغ صغير على دفعة محترمة</div>')
     +(c0?`<div class="hint" style="display:block">يبقى معاك <b>${f(c0)} د.ل</b> — ما يكفيش لدفعة محترمة، ينقل للشهر الجاي.</div>`:'');
   const PRE=[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500],ca=curAmt();
   $('#sugg').innerHTML=open.length?PRE.map(a=>{const x=sim(+S.budget,S.strat,a),r=x.rows[0]||{},cl=[],pt=[];
     for(const d of S.debts)if(r[d.id])(x.end[d.id]===0?cl:pt).push(d);
-    return`<button class="sg${a===ca?' on':''}" data-amt="${a}"><b>${f(a)}</b><span>${cl.length?'تسكّر: '+cl.map(d=>esc(d.name)).join('، '):''}${cl.length&&pt.length?'<br>':''}${pt.length?'دفعة: '+pt.map(d=>esc(d.name)+' '+f(r[d.id])).join('، '):''}${!cl.length&&!pt.length?'يتجمع للشهر الجاي':''}${x.carry[0]?` <small>(يبقى ${f(x.carry[0])})</small>`:''}</span></button>`}).join(''):'';
+    return`<button class="sg${a===ca?' on':''}" data-amt="${a}"><b>${f(a)}</b><span>${cl.length?'تسكّر: '+cl.map(d=>esc(d.name)).join('، '):''}${cl.length&&pt.length?'<br>':''}${pt.length?'دفعة: '+pt.map(d=>esc(d.name)+' '+f(r[d.id])+` <small>(يفضل ${f(bal(d)-r[d.id])})</small>`).join('، '):''}${!cl.length&&!pt.length?'يتجمع للشهر الجاي':''}${x.carry[0]?` <small>(يبقى ${f(x.carry[0])})</small>`:''}</span></button>`}).join(''):'';
   $('#logMonth').style.display=items.length?'':'none';
 
   const names={small:'الأصغر أولاً',prop:'بالتناسب',big:'الأكبر أولاً',order:'حسب الأولوية'};
