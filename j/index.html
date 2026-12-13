@@ -63,14 +63,9 @@ input[hidden]{display:none}
  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="pad" id="pad">
   <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button>
-  <button class="x" data-k="face" aria-label="بصمة الوجه"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></button>
+  <span></span>
   <button>0</button>
   <button class="x" data-k="del" aria-label="مسح">⌫</button>
- </div>
- <button id="fReset" hidden style="border:0;background:transparent;color:rgba(255,255,255,.55);font:500 13px Tajawal,sans-serif;min-height:36px">إعادة تفعيل Face ID</button>
- <div class="lkask" id="lkAsk" hidden>
-  <b>تبي تفتح ببصمة الوجه المرة الجاية؟</b>
-  <div><button id="fYes" style="background:#fff;color:#0f766e">فعّل Face ID</button><button id="fNo" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">لاحقاً</button></div>
  </div>
 </div>
 
@@ -1147,31 +1142,13 @@ async function checkPin(p){
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(ENC.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(ENC.i)},k,b64d(ENC.c));IMP=JSON.parse(new TextDecoder().decode(pt));return true}catch(e){return false}
 }
-async function faceOK(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
 function unlock(){$('lock').hidden=true;document.body.style.overflow='';pin='';dots();rerender()}
-function lockNow(){$('lock').hidden=false;$('lkAsk').hidden=true;$('pad').hidden=false;$('dots').hidden=false;$('lkMsg').textContent='ادخل رمز الدخول';pin='';dots();document.body.style.overflow='hidden';
- $('fReset').hidden=!lsGet(FKEY);
- if(lsGet(FKEY))face()}
-async function face(){
- const id=lsGet(FKEY);if(!id||busy)return;busy=true;
- try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:b64d(id)}],userVerification:'required',timeout:60000}});busy=false;unlock()}
- catch(e){busy=false;$('lkMsg').textContent='ادخل الرمز، أو اضغط أيقونة الوجه'}
-}
-async function afterPin(){
- if(!lsGet(FKEY)&&!lsGet(ASKED)&&await faceOK()){$('pad').hidden=true;$('dots').hidden=true;$('lkMsg').textContent='تم ✓';$('lkAsk').hidden=false;return}
- unlock();
-}
-$('fYes').addEventListener('click',async()=>{
- try{const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'يومياتي'},user:{id:rnd(16),name:'trader',displayName:'يومياتي'},
-  pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
-  lsSet(FKEY,b64e(cred.rawId))}catch(e){}
- lsSet(ASKED,'1');unlock();
-});
-$('fNo').addEventListener('click',()=>{lsSet(ASKED,'1');unlock()});
+function lockNow(){$('lock').hidden=false;$('pad').hidden=false;$('dots').hidden=false;$('lkMsg').textContent='ادخل رمز الدخول';pin='';dots();document.body.style.overflow='hidden';
+ }
+function afterPin(){unlock()}
 $('pad').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||busy)return;
  const k=b.dataset.k;
- if(k==='face'){if(lsGet(FKEY))face();else $('lkMsg').textContent='فعّل بصمة الوجه بعد ما تدخل بالرمز';return}
  if(k==='del'){pin=pin.slice(0,-1);dots();return}
  if(Date.now()<waitUntil){$('lkMsg').textContent=`استنى ${Math.ceil((waitUntil-Date.now())/1000)} ثانية`;return}
  if(pin.length>=6)return;pin+=b.textContent.trim();dots();
@@ -1180,9 +1157,7 @@ $('pad').addEventListener('click',async e=>{
   else{fails++;if(fails>=5){waitUntil=Date.now()+30000;fails=0}$('lkMsg').textContent='الرمز غلط';const d=$('dots');d.classList.remove('err');void d.offsetWidth;d.classList.add('err');pin='';setTimeout(dots,350)}}
 });
 $('lockNow').addEventListener('click',lockNow);
-// لو المتصفح منع الطلب التلقائي، أول لمسة على الشاشة تفتح Face ID
-$('lock').addEventListener('click',e=>{if(!e.target.closest('#pad,#lkAsk,#fReset')&&lsGet(FKEY))face()});
-$('fReset').addEventListener('click',()=>{lsSet(FKEY,null);lsSet(ASKED,null);$('fReset').hidden=true;$('lkMsg').textContent='ادخل الرمز، وبعدها فعّل Face ID من جديد'});
+lsSet(FKEY,null);lsSet(ASKED,null);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockedAt=Date.now();else if(lockedAt&&Date.now()-lockedAt>120000&&$('lock').hidden)lockNow()});
 lockNow();
 
