@@ -298,7 +298,7 @@ form.tf[hidden]{display:none}
    </div>
    <div class="w f" id="a_prop">
     <div class="w"><span class="cap">المرحلة</span>
-     <div class="seg" id="a_phase"><button type="button" data-v="1" aria-pressed="true">فيز 1</button><button type="button" data-v="2" aria-pressed="false">فيز 2</button><button type="button" data-v="m" aria-pressed="false">ماستر</button></div>
+     <div class="seg" id="a_phase"><button type="button" data-v="1" aria-pressed="true">Phase 1</button><button type="button" data-v="2" aria-pressed="false">Phase 2</button><button type="button" data-v="m" aria-pressed="false">Master</button></div>
     </div>
     <label>حجم الحساب ($)<input id="a_size" type="number" inputmode="decimal" value="10000"></label>
     <label>بداية المرحلة<input id="a_start" type="date"></label>
@@ -308,7 +308,7 @@ form.tf[hidden]{display:none}
       <label>مخاطرتك للصفقة %<input id="a_rk" type="number" inputmode="decimal" step="0.1" value="1"></label>
       <label>الخسارة اليومية %<input id="a_dl" type="number" inputmode="decimal" step="0.5" value="5"></label>
       <label>الخسارة القصوى %<input id="a_ml" type="number" inputmode="decimal" step="0.5" value="10"></label>
-      <p class="hint w">الافتراضي: فيز 1 هدفها 8%، وفيز 2 هدفها 5%، والماستر ما عندهاش هدف. لما تنقل الحساب لمرحلة جديدة، تاريخ البداية يتبدّل لليوم.</p>
+      <p class="hint w">الافتراضي: Phase 1 هدفها 8%، وPhase 2 هدفها 5%، وMaster ما عندهاش هدف. لما تنقل الحساب لمرحلة جديدة، تاريخ البداية يتبدّل لليوم.</p>
      </div>
     </details>
    </div>
@@ -316,7 +316,8 @@ form.tf[hidden]{display:none}
     <label>رصيد البداية ($)<input id="a_bal" type="number" inputmode="decimal" placeholder="اختياري"></label>
     <label>مخاطرتك للصفقة %<input id="a_rk2" type="number" inputmode="decimal" step="0.1" value="1"></label>
    </div>
-   <label class="w">عمولات ومصاريف ($)<input id="a_fee" type="number" inputmode="decimal" step="any" placeholder="0"></label>
+   <label class="w">العمولة لكل لوت ($)<input id="a_com" type="number" inputmode="decimal" step="any" placeholder="مثلاً 10"></label>
+   <p class="hint w">تنحسب على كل صفقة حسب حجمها: 0.08 لوت × 10$ = 0.80$، وتنخصم من ربحها.</p>
    <p class="hint w" id="a_msg"></p>
   </div>
   <div class="fa">
@@ -483,16 +484,15 @@ body{-webkit-tap-highlight-color:transparent}
  header nav{display:none}
  .brand h1{font-size:22px}.brand p{font-size:13px}
  .logo{width:42px;height:42px}
- main{margin-top:-40px;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
- .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:3;
-  background:color-mix(in srgb,var(--sf) 88%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
-  border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
- .tabbar button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;min-height:52px;justify-content:center;border-radius:12px}
- .tabbar button,.tabbar button[aria-selected=true]{background:transparent;box-shadow:none;opacity:1;padding:0}
- .tabbar button[aria-selected=true]{color:var(--ac)}
- .tabbar button[aria-selected=true] svg{transform:translateY(-1px)}
- .tabbar .fab{position:relative;top:-14px}
- .tabbar .fab span{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;box-shadow:0 10px 24px rgba(15,118,110,.4);font-size:30px;font-weight:400}
+ main{margin-top:-40px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .tabbar{display:flex;align-items:center;gap:2px;position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;
+  height:68px;padding:0 6px;border-radius:26px;background:color-mix(in srgb,var(--sf) 80%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 12px 32px rgba(0,0,0,.22)}
+ .tabbar button,.tabbar button[aria-selected=true]{flex:1;border:0;background:transparent;box-shadow:none;opacity:1;padding:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;height:56px;min-height:0;border-radius:20px;transition:background .2s,color .2s}
+ .tabbar button svg{width:22px;height:22px}
+ .tabbar button[aria-selected=true]{color:var(--ac);background:var(--acs)}
+ .tabbar .fab{flex:0 0 56px;height:56px;border-radius:20px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;box-shadow:0 8px 20px rgba(15,118,110,.45);margin:0 4px}
+ .tabbar .fab span{font-size:30px;line-height:1;font-weight:400;margin-top:-2px}
  #addToday,.jtop .status{display:none}
  .jtop{padding:10px 12px;gap:8px;justify-content:center}
  .jtop .chip{width:100%;justify-content:center;flex-wrap:wrap}
@@ -596,7 +596,7 @@ function chState(a=accOf(curAcc)){
  const prop=a.type==='prop',size=+a.size||+a.bal||0,tg=prop&&a.phase!=='m'?(+a.tg||0):0,dl=+a.dl||0,ml=+a.ml||0,rk=+a.rk||1;
  const start=prop?(a.start||'0000'):'0000';
  const ct=trades.filter(t=>t.acc===a.id&&!isOpen(t)&&t.d>=start);
- const profit=ct.reduce((x,t)=>x+t.pnl,0)-(+a.fee||0),today=ct.filter(t=>t.d===TODAY).reduce((x,t)=>x+t.pnl,0);
+ const profit=ct.reduce((x,t)=>x+net(t),0),today=ct.filter(t=>t.d===TODAY).reduce((x,t)=>x+net(t),0);
  const eq=size+profit,sd=eq-today;
  const dFloor=sd-size*dl/100,mFloor=size*(1-ml/100),dRoom=eq-dFloor,mRoom=eq-mFloor,room=Math.min(dRoom,mRoom);
  const target=size*tg/100,toT=target-profit,per=size*rk/100;
@@ -648,10 +648,15 @@ const compact=v=>{const a=Math.abs(v);return (v>0?'+':v<0?'-':'')+(a>=1000?fx(a/
 const tint=(v,max)=>{if(!v)return '';const a=Math.round(10+Math.min(1,Math.abs(v)/max)*30);return `background:color-mix(in srgb,var(${v>0?'--good':'--bad'}) ${a}%,var(--sf))`};
 
 const isOpen=t=>t.st==='open';
+function comRate(a){if(!a)return 0;if(a.com!=null&&a.com!=='')return +a.com||0;
+ if(+a.fee>0){const L=trades.filter(t=>t.acc===a.id&&!isOpen(t)).reduce((x,t)=>x+(+t.lot||0),0);return L?a.fee/L:0}return 0}
+const fee=t=>t.fee!=null?+t.fee:Math.round((+t.lot||0)*comRate(accOf(t.acc))*100)/100;
+const net=t=>Math.round(((+t.pnl||0)-fee(t))*100)/100;
+function rrNet(t){const p=plan(t),f=fee(t);return (p.rew-f)/(p.risk+f)}
 const hasPlan=t=>t.sl!=null&&t.tp!=null&&t.en!=null&&t.en!==''&&isFinite(+t.en);
 const mine=()=>trades.filter(t=>t.acc===curAcc);
 const closed=()=>mine().filter(t=>!isOpen(t));
-function byDay(){const m={};for(const t of mine()){(m[t.d]??={n:0,p:0,o:0,list:[]});if(isOpen(t))m[t.d].o++;else{m[t.d].n++;m[t.d].p+=t.pnl}m[t.d].list.push(t)}return m}
+function byDay(){const m={};for(const t of mine()){(m[t.d]??={n:0,p:0,o:0,list:[]});if(isOpen(t))m[t.d].o++;else{m[t.d].n++;m[t.d].p+=net(t)}m[t.d].list.push(t)}return m}
 
 function renderJ(){
  if(!accOf(curAcc)){show('acc');return}
@@ -660,17 +665,17 @@ function renderJ(){
  const mt=closed().filter(t=>t.d.startsWith(pref));
  $('mtitle').textContent=`${MONTHS[vm]} ${vy}`;
  // الإحصائيات
- const wins=mt.filter(t=>t.pnl>0),loss=mt.filter(t=>t.pnl<0);
- const gw=wins.reduce((a,t)=>a+t.pnl,0),gl=-loss.reduce((a,t)=>a+t.pnl,0),net=gw-gl;
- const dset={};mt.forEach(t=>dset[t.d]=(dset[t.d]||0)+t.pnl);
+ const wins=mt.filter(t=>net(t)>0),loss=mt.filter(t=>net(t)<0);
+ const gw=wins.reduce((a,t)=>a+net(t),0),gl=-loss.reduce((a,t)=>a+net(t),0),mnet=gw-gl,mfee=mt.reduce((a,t)=>a+fee(t),0);
+ const dset={};mt.forEach(t=>dset[t.d]=(dset[t.d]||0)+net(t));
  const dv=Object.values(dset),gdays=dv.filter(v=>v>0).length;
  const best=dv.length?Math.max(...dv):0,worst=dv.length?Math.min(...dv):0;
- const ne=$('mnet');ne.textContent=mt.length?sgn(net):'$0';
- $('msub').textContent=mt.length?`${mt.length} صفقة في ${dv.length} يوم تداول • ${gdays} يوم رابح`:'ما فيش صفقات مسجلة في الشهر هذا';
+ const ne=$('mnet');ne.textContent=mt.length?sgn(mnet):'$0';
+ $('msub').textContent=mt.length?`${mt.length} صفقة في ${dv.length} يوم تداول • ${gdays} يوم رابح${mfee?` • عمولة ${usd(mfee)}`:''}`:'ما فيش صفقات مسجلة في الشهر هذا';
  const st=(k,v,c='')=>`<div class="st"><span class="cap">${k}</span><b class="n ${c}">${v}</b></div>`;
  const pf=gl>0?gw/gl:(gw>0?Infinity:0);
  const aw=wins.length?gw/wins.length:0,al=loss.length?gl/loss.length:0;
- const rrs=mt.filter(hasPlan).map(t=>plan(t).rr).filter(isFinite);
+ const rrs=mt.filter(hasPlan).map(rrNet).filter(isFinite);
  $('mstats').innerHTML=
   st('نسبة الفوز',mt.length?fx(wins.length/mt.length*100,0)+'%':'—')+
   st('معامل الربح',mt.length?(pf===Infinity?'∞':fx(pf)):'—',pf>=1.5?'good':pf&&pf<1?'bad':'')+
@@ -716,11 +721,11 @@ function card(t,withDate){
  const date=withDate?` • ${+t.d.slice(8)} ${MONTHS[+t.d.slice(5,7)-1]}`:'';
  let h=`<div class="tr">
   <span class="gr">${esc(t.g==='-'||!t.g?'—':t.g)}</span>
-  <div><b class="n">${esc(t.sym)}</b> <span class="m">${t.dir>0?'BUY':'SELL'}${t.lot?' • '+fx(+t.lot)+' لوت':''}${date}</span>${pn?`<span class="rrp n">R:R 1:${fx(pn.rr)}</span>`:''}
+  <div><b class="n">${esc(t.sym)}</b> <span class="m">${t.dir>0?'BUY':'SELL'}${t.lot?' • '+fx(+t.lot)+' لوت':''}${date}</span>${pn?`<span class="rrp n">R:R 1:${fx(rrNet(t))}</span>`:''}
    ${t.sl!=null?`<div class="lv n"><span>IN ${esc(t.en)}</span><span class="bad">SL ${esc(t.sl)}</span><span style="color:var(--blue)">TP ${esc(t.tp)}</span></div>`:t.en!=null&&t.ex!=null&&t.en!==''?`<div class="lv n"><span>IN ${esc(t.en)}</span><span>OUT ${esc(t.ex)}</span>${t.tm?`<span>${esc(t.tm)}</span>`:''}</div>`:''}</div>
-  ${st==='open'?`<span class="pill o">${pl[1]}</span>`:`<div style="text-align:end"><span class="p n ${t.pnl>=0?'good':'bad'}">${sgn(t.pnl)}</span><br><span class="pill ${pl[0]}">${pl[1]}</span></div>`}`;
+  ${st==='open'?`<span class="pill o">${pl[1]}</span>`:`<div style="text-align:end"><span class="p n ${net(t)>=0?'good':'bad'}">${sgn(net(t))}</span>${fee(t)?`<br><span class="cap n" style="font-size:12px">${sgn(+t.pnl)} − عمولة ${usd(fee(t))}</span>`:''}<br><span class="pill ${pl[0]}">${pl[1]}</span></div>`}`;
  if(st==='open'&&pn){
-  h+=`<div class="hit"><button class="tp" data-hit="tp" data-id="${esc(t.id)}">ضرب التيك بروفت<small class="n">+${usd(pn.rew)}</small></button><button class="sl" data-hit="sl" data-id="${esc(t.id)}">ضرب الستوب<small class="n">-${usd(pn.risk)}</small></button></div>`;
+  h+=`<div class="hit"><button class="tp" data-hit="tp" data-id="${esc(t.id)}">ضرب التيك بروفت<small class="n">+${usd(pn.rew-fee(t))}</small></button><button class="sl" data-hit="sl" data-id="${esc(t.id)}">ضرب الستوب<small class="n">-${usd(pn.risk+fee(t))}</small></button></div>`;
   h+=manId===t.id?`<div class="mrow"><label style="flex:1">سعر الإغلاق<input id="mx" type="number" inputmode="decimal" step="any"></label><button class="btn" data-mc="${esc(t.id)}">قفل</button></div>`:'';
  }
  if(t.note)h+=`<div class="nt">${esc(t.note)}</div>`;
@@ -744,7 +749,7 @@ function renderDay(days=byDay()){
 function drawEq(){
  const svg=$('eq'),W=svg.clientWidth||600,H=180,P=28;
  const dim=new Date(vy,vm+1,0).getDate(),pref=`${vy}-${pad(vm+1)}-`;
- const per=Array(dim+1).fill(0);closed().forEach(t=>{if(t.d.startsWith(pref))per[+t.d.slice(8)]+=t.pnl});
+ const per=Array(dim+1).fill(0);closed().forEach(t=>{if(t.d.startsWith(pref))per[+t.d.slice(8)]+=net(t)});
  const lastDay=(vy===now.getFullYear()&&vm===now.getMonth())?now.getDate():dim;
  let c=0;const pts=[[0,0]];for(let d=1;d<=lastDay;d++){c+=per[d];pts.push([d,c])}
  const ys=pts.map(p=>p[1]),mn=Math.min(0,...ys),mx=Math.max(0,...ys),rg=(mx-mn)||1;
@@ -763,7 +768,7 @@ const eqRO=new ResizeObserver(()=>{if(cur==='j')drawEq()});eqRO.observe($('eq'))
 
 function renderGrades(mt){
  const G=['A+','A','B','C','-'],agg={};
- mt.forEach(t=>{const g=G.includes(t.g)?t.g:'-';(agg[g]??={p:0,n:0,w:0});agg[g].p+=t.pnl;agg[g].n++;if(t.pnl>0)agg[g].w++});
+ mt.forEach(t=>{const g=G.includes(t.g)?t.g:'-';(agg[g]??={p:0,n:0,w:0});agg[g].p+=net(t);agg[g].n++;if(net(t)>0)agg[g].w++});
  const used=G.filter(g=>agg[g]);
  if(!used.length){$('gbars').innerHTML='<p class="empty">سجّل صفقات بتقييمها باش تشوف أي سيت أب يجيبلك فلوس.</p>';return}
  const mx=Math.max(...used.map(g=>Math.abs(agg[g].p)))||1;
@@ -783,9 +788,9 @@ function check(t){
 function preview(){
  const t=formTrade(),err=check(t);
  if(err){$('t_plan').innerHTML='';$('t_msg').innerHTML=[t.en,t.sl,t.tp].some(isFinite)?`<span class="warn">${err}</span>`:'';return}
- const p=plan(t);
- $('t_plan').innerHTML=`<div><span class="cap">المخاطرة</span><b class="n bad">-${usd(p.risk)}</b></div><div><span class="cap">الهدف</span><b class="n" style="color:var(--blue)">+${usd(p.rew)}</b></div><div><span class="cap">النسبة</span><b class="n">1 : ${fx(p.rr)}</b></div>`;
- $('t_msg').innerHTML=p.rr<1.5?'<span class="warn">النسبة أقل من 1:2 اللي تمشي عليها.</span>':'';
+ const p=plan(t),cr=comRate(accOf(curAcc)),f=Math.round(t.lot*cr*100)/100,rk=p.risk+f,rw=p.rew-f,rr=rw/rk;
+ $('t_plan').innerHTML=`<div><span class="cap">المخاطرة</span><b class="n bad">-${usd(rk)}</b></div><div><span class="cap">الهدف</span><b class="n" style="color:var(--blue)">+${usd(rw)}</b></div><div><span class="cap">النسبة</span><b class="n">1 : ${fx(rr)}</b></div>`;
+ $('t_msg').innerHTML=(f?`<span>صافي بعد العمولة ${usd(f)} (${fx(t.lot)} لوت × ${usd(cr)}).</span> `:'')+(rr<1.5?'<span class="warn">النسبة أقل من 1:2 اللي تمشي عليها.</span>':'');
 }
 let LAST={};try{LAST=JSON.parse(localStorage.getItem('tradecalc-last'))||{}}catch(e){}
 function openForm(t){
@@ -852,7 +857,7 @@ $('mnext').addEventListener('click',()=>{vm++;if(vm>11){vm=0;vy++}renderJ()});
 document.querySelectorAll('#t_dir,#t_gr').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSeg(g.id,b.dataset.v);preview()}));
 
 /* ===== الحسابات ===== */
-const PHN={'1':'فيز 1','2':'فيز 2','m':'ماستر'},PTG={'1':8,'2':5,'m':0};
+const PHN={'1':'Phase 1','2':'Phase 2','m':'Master'},PTG={'1':8,'2':5,'m':0};
 const AKEY='tradecalc-accounts-v1',CKEY='tradecalc-cur-acc';
 const accOf=id=>accs.find(a=>a.id===id);
 const typeLabel=a=>a.type==='priv'?'Private Account':'تمويل • '+(PHN[a.phase]||'');
@@ -869,7 +874,7 @@ function renderAcc(){
  const pen='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
  const pref=TODAY.slice(0,8);
  $('alist').innerHTML=accs.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).map(a=>{
-  const c=chState(a),mt=trades.filter(t=>t.acc===a.id&&!isOpen(t)&&t.d.startsWith(pref)),mnet=mt.reduce((x,t)=>x+t.pnl,0);
+  const c=chState(a),mt=trades.filter(t=>t.acc===a.id&&!isOpen(t)&&t.d.startsWith(pref)),mnet=mt.reduce((x,t)=>x+net(t),0);
   const op=trades.filter(t=>t.acc===a.id&&isOpen(t)).length;
   let mid='';
   if(c.prop&&c.tg>0)mid=`<div class="bar"><i style="width:${c.prog}%;background:linear-gradient(90deg,var(--ac),var(--ac2))"></i></div><div class="ln"><span>ربحت <b class="n">${sgn(c.profit,0)}</b> من <b class="n">${usd(c.target,0)}</b></span><span>باقي <b class="n">${usd(Math.max(0,c.toT),0)}</b></span></div>`;
@@ -880,10 +885,10 @@ function renderAcc(){
    <span class="tag ${a.type==='priv'?'priv':a.phase==='m'?'m':''}">${esc(typeLabel(a))}</span>${mid}
    <div class="ln" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><span>صافي ${MONTHS[now.getMonth()]} <b class="n ${mnet>=0?'good':'bad'}">${sgn(mnet,0)}</b></span><span>${mt.length} صفقة${op?` • <b class="warn">${op} مفتوحة</b>`:''}</span></div></button>
    <button class="ed" data-aed="${esc(a.id)}" aria-label="تعديل الحساب">${pen}</button></div>`;
- }).join('')+(!IMP||accs.some(a=>a.num===IMP.acc.num)?'':`<div class="acard"><div class="band"></div><div class="open"><span class="bk">${esc(IMP.acc.name)}</span><span class="no n"># ${esc(IMP.acc.num)} • ${usd(IMP.acc.size,0)}</span><span class="tag">تمويل • فيز 1</span><p class="hint" style="margin-top:10px">${IMP.rows.length} صفقة من سجل MT5 (من 15 سبتمبر إلى 10 ديسمبر)، والعمولات 35.60$.</p><button class="btn" id="impBtn" style="margin-top:10px;width:100%">أضف الحساب وصفقاته</button></div></div>`)+`<button class="addc" id="addAcc"><span>+</span>إضافة حساب</button>`;
+ }).join('')+(!IMP||accs.some(a=>a.num===IMP.acc.num)?'':`<div class="acard"><div class="band"></div><div class="open"><span class="bk">${esc(IMP.acc.name)}</span><span class="no n"># ${esc(IMP.acc.num)} • ${usd(IMP.acc.size,0)}</span><span class="tag">${esc(typeLabel(IMP.acc))}</span><p class="hint" style="margin-top:10px">${IMP.rows.length} صفقة من سجل MT5 (من 15 سبتمبر إلى 10 ديسمبر)، والعمولة 10$ لكل لوت.</p><button class="btn" id="impBtn" style="margin-top:10px;width:100%">أضف الحساب وصفقاته</button></div></div>`)+`<button class="addc" id="addAcc"><span>+</span>إضافة حساب</button>`;
 }
-// استيراد سجل MT5 (حساب FundingPips 20848182)
-let IMP=null;const ENC={"s":"Dvj6JbgusfxCG3AFMqrMpg==","i":"RJL8WukgfFVaLMq1","c":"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"};
+// استيراد سجل MT5 (مشفّر)
+let IMP=null;const ENC={"s":"WnZkp4sRXRgsoiBJ0LERjw==","i":"tVLJbQKbvkofo+5i","c":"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"};
 let importing=false;
 async function runImport(){
  if(importing)return;importing=true;
@@ -907,7 +912,7 @@ function openAcc(a){
  $('a_name').value=a?.name||'';$('a_num').value=a?.num||'';
  setSeg('a_type',a?.type||'prop');setSeg('a_phase',a?.phase||'1');
  $('a_size').value=a?.size??10000;$('a_start').value=a?.start||TODAY;
- $('a_tg').value=a?.tg??8;$('a_dl').value=a?.dl??5;$('a_ml').value=a?.ml??10;$('a_rk').value=a?.rk??1;$('a_rk2').value=a?.rk??1;$('a_bal').value=a?.bal??'';$('a_fee').value=a?.fee||'';
+ $('a_tg').value=a?.tg??8;$('a_dl').value=a?.dl??5;$('a_ml').value=a?.ml??10;$('a_rk').value=a?.rk??1;$('a_rk2').value=a?.rk??1;$('a_bal').value=a?.bal??'';$('a_com').value=a?(a.com!=null&&a.com!==''?a.com:(comRate(a)?Math.round(comRate(a)*100)/100:'')):'';
  $('a_del').hidden=!a;$('a_del').textContent='حذف الحساب';$('a_msg').textContent='';
  syncTypeUI();$('af').hidden=false;if(!mob()){$('af').scrollIntoView({block:'nearest'});$('a_name').focus()}
 }
@@ -919,7 +924,7 @@ $('af').addEventListener('submit',e=>{
  e.preventDefault();
  const name=$('a_name').value.trim();if(!name){$('a_msg').innerHTML='<span class="bad">اكتب اسم الوسيط أو الشركة.</span>';$('a_name').focus();return}
  const old=aEdit?accOf(aEdit):null,type=seg('a_type');
- const a={id:aEdit||'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:name.slice(0,40),num:$('a_num').value.trim().slice(0,30),type,fee:Math.abs(num('a_fee'))||0,ts:old?.ts||Date.now()};
+ const a={id:aEdit||'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:name.slice(0,40),num:$('a_num').value.trim().slice(0,30),type,com:Math.abs(num('a_com'))||0,ts:old?.ts||Date.now()};
  if(type==='prop'){Object.assign(a,{phase:seg('a_phase'),size:num('a_size')||0,start:$('a_start').value||TODAY,tg:num('a_tg')||0,dl:num('a_dl')||0,ml:num('a_ml')||0,rk:num('a_rk')||1})}
  else{const b=num('a_bal');Object.assign(a,{bal:isFinite(b)?b:null,rk:num('a_rk2')||1})}
  const i=accs.findIndex(x=>x.id===a.id);if(i>=0)accs[i]=a;else accs.push(a);
