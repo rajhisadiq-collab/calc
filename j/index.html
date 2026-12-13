@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>يومياتي</title>
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Inter:wght@500;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#0c1322);--sf:light-dark(#ffffff,#141e33);--ink:light-dark(#14213d,#e6ecf7);--mut:light-dark(#6b7a99,#8e9cba);--line:light-dark(#e2e7f1,#26344f);--soft:light-dark(#eef2f8,#1b2741);--ac:light-dark(#0f766e,#2dd4bf);--ac2:light-dark(#14b8a6,#5eead4);--acs:light-dark(#d7f3ef,#123b3a);--bad:light-dark(#dc2626,#f87171);--good:light-dark(#16a34a,#4ade80);--warn:light-dark(#d97706,#fbbf24);--goods:light-dark(#dcfce7,#14321f);--bads:light-dark(#fee2e2,#3b1717);--blue:light-dark(#2563eb,#60a5fa);--blues:light-dark(#dbeafe,#172a4d);--sh:0 6px 24px light-dark(rgba(20,33,61,.07),rgba(0,0,0,.3));--sh2:0 18px 50px light-dark(rgba(20,33,61,.18),rgba(0,0,0,.5));--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -31,7 +31,7 @@ button{font:inherit;cursor:pointer}
 </head>
 <body>
 <style>
-.lock{position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#0f766e,#134e4a 60%,#0c2f2c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);text-align:center}
+.lock{position:fixed;inset:0;z-index:999;background:radial-gradient(120% 70% at 80% 0%,rgba(212,175,55,.12),transparent 60%),linear-gradient(180deg,#0b1220,#0f1a2b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);text-align:center}
 .lock[hidden]{display:none}
 .lock h2{margin:0;font-size:24px}
 .lock p{margin:0;opacity:.8;font-size:15px;min-height:1.5em}
@@ -44,8 +44,8 @@ button{font:inherit;cursor:pointer}
 .pad button{width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:500 30px Inter,system-ui,sans-serif;transition:background .15s}
 .pad button:active{background:rgba(255,255,255,.32)}
 .pad .x{background:transparent;font-size:16px}
-.lk-logo{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center}
-.fid{border:0;background:#fff;color:#0f766e;font:700 16px Tajawal,sans-serif;border-radius:14px;padding:12px 22px;min-height:48px;display:inline-flex;gap:8px;align-items:center}
+.lk-logo{width:64px;height:64px;border-radius:20px;background:#0a0a0a;border:1px solid rgba(212,175,55,.4);display:grid;place-items:center;font:800 17px Inter,sans-serif;color:#d9b555}
+.fid{border:0;background:#f1ead6;color:#0b1220;font:700 16px Tajawal,sans-serif;border-radius:14px;padding:12px 22px;min-height:48px;display:inline-flex;gap:8px;align-items:center}
 .fid[hidden],.lkask[hidden]{display:none}
 .lkask{background:rgba(255,255,255,.12);border-radius:18px;padding:18px;max-width:340px}
 .lkask div{display:flex;gap:10px;justify-content:center;margin-top:12px}
@@ -57,7 +57,7 @@ button{font:inherit;cursor:pointer}
 input[hidden]{display:none}
 </style>
 <div class="lock" id="lock">
- <div class="lk-logo"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></div>
+ <div class="lk-logo">XAU</div>
  <h2>يومياتي</h2>
  <p id="lkMsg">ادخل رمز الدخول</p>
  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -74,26 +74,27 @@ input[hidden]{display:none}
 </div>
 
 <style>
-header{background:linear-gradient(135deg,#0f766e 0%,#115e59 45%,#134e4a 100%);color:#fff;padding:22px 0 72px;position:relative;overflow:hidden}
-header::before,header::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07);animation:float 14s ease-in-out infinite}
-header::before{width:320px;height:320px;top:-140px;left:-80px}
-header::after{width:220px;height:220px;bottom:-120px;right:10%;animation-delay:-6s}
+header{background:radial-gradient(120% 90% at 85% 0%,rgba(212,175,55,.10),transparent 55%),linear-gradient(180deg,#0b1220 0%,#0f1a2b 100%);color:#e9e4d6;padding:calc(env(safe-area-inset-top) + 18px) 0 76px;position:relative;overflow:hidden}
+.quote{margin-top:22px;text-align:left}
+.quote .q1{margin:0;font:italic 600 clamp(28px,7.5vw,44px)/1.1 "Playfair Display",Georgia,serif;color:#f1ead6;letter-spacing:.2px}
+.quote .q2{margin:10px 0 0;display:flex;align-items:center;gap:12px;font:500 clamp(12px,3.4vw,15px)/1.4 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9b27a}
+.quote .q2::before{content:"";flex:none;width:28px;height:1.5px;background:linear-gradient(90deg,#d4af37,transparent)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.logo{width:48px;height:48px;border-radius:14px;background:#0a0a0a;border:1px solid rgba(212,175,55,.35);display:grid;place-items:center;font:800 14px Inter,sans-serif;letter-spacing:.04em;color:#d9b555}
 .brand h1{margin:0;font-size:clamp(22px,4vw,28px);font-weight:800;line-height:1.15}
-.brand p{margin:2px 0 0;font-size:14px;opacity:.8}
-nav{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:14px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.brand p{margin:2px 0 0;font-size:14px;color:#9aa6b8}
+nav{display:flex;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:14px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:none;font-size:15px;font-weight:500;border:0;background:transparent;color:#fff;opacity:.85;padding:9px 16px;min-height:44px;border-radius:10px;transition:.25s}
 nav button:hover{background:rgba(255,255,255,.1)}
-nav button[aria-selected=true]{background:#fff;color:#0f766e;opacity:1;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+nav button[aria-selected=true]{background:#f1ead6;color:#0b1220;opacity:1;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 <header>
  <div class="wrap top">
   <div class="brand">
-   <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></div>
+   <div class="logo">XAU</div>
    <div><h1>يومياتي</h1><p id="hsub">حساباتك ويومياتك في مكان واحد</p></div>
   </div>
   <button class="lockb" id="lockNow" aria-label="قفل"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
@@ -102,6 +103,10 @@ nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
    <button data-t="j" aria-selected="false">اليوميات</button>
    <button id="menuBtn" aria-expanded="false" aria-controls="menu" aria-selected="false">الأدوات <span aria-hidden="true">▾</span></button>
   </nav>
+ </div>
+ <div class="wrap quote" dir="ltr" lang="en">
+  <p class="q1">There is no Plan B.</p>
+  <p class="q2">I'm gonna make this shit happen</p>
  </div>
 </header>
 
@@ -475,15 +480,17 @@ form.tf[hidden]{display:none}
 </main>
 
 <style>
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;background:#0b1220}
+body{overscroll-behavior-y:none}
 body{-webkit-tap-highlight-color:transparent}
 .tabbar{display:none}
 .wrap{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 @media(max-width:700px){
- header{padding:calc(env(safe-area-inset-top) + 12px) 0 60px}
+ header{padding:calc(env(safe-area-inset-top) + 12px) 0 64px}
+ .quote{margin-top:18px}
  header nav{display:none}
  .brand h1{font-size:22px}.brand p{font-size:13px}
- .logo{width:42px;height:42px}
+ .logo{width:42px;height:42px;font-size:12px}
  main{margin-top:-40px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
  .tabbar{display:flex;align-items:center;gap:2px;position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;
   height:68px;padding:0 6px;border-radius:26px;background:color-mix(in srgb,var(--sf) 80%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
@@ -1020,6 +1027,8 @@ function show(t){
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='menuBtn'){toggleMenu()}else show(b.dataset.t)});
 const mob=()=>matchMedia('(max-width:700px)').matches;
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 function sheetSync(){const open=mob()&&(!$('tf').hidden||!$('af').hidden||!$('menu').hidden);$('scrim').hidden=!open;document.body.classList.toggle('sheet',open)}
 const sheetObs=new MutationObserver(sheetSync);['tf','af','menu'].forEach(id=>sheetObs.observe($(id),{attributes:true,attributeFilter:['hidden']}));
 matchMedia('(max-width:700px)').addEventListener?.('change',sheetSync);
