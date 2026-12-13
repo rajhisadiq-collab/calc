@@ -74,7 +74,7 @@ input[hidden]{display:none}
 </div>
 
 <style>
-header{background:radial-gradient(120% 90% at 85% 0%,rgba(212,175,55,.10),transparent 55%),linear-gradient(180deg,#0b1220 0%,#0f1a2b 100%);color:#e9e4d6;padding:calc(env(safe-area-inset-top) + 18px) 0 76px;position:relative;overflow:hidden}
+header{background:radial-gradient(120% 90% at 85% 0%,rgba(212,175,55,.10),transparent 55%),linear-gradient(180deg,#0b1220 0%,#0f1a2b 58%,var(--bg) 100%);color:#e9e4d6;padding:calc(env(safe-area-inset-top) + 18px) 0 76px;position:relative;overflow:hidden}
 .quote{margin-top:22px;text-align:left}
 .quote .q1{margin:0;font:italic 600 clamp(28px,7.5vw,44px)/1.1 "Playfair Display",Georgia,serif;color:#f1ead6;letter-spacing:.2px}
 .quote .q2{margin:10px 0 0;display:flex;align-items:center;gap:12px;font:500 clamp(12px,3.4vw,15px)/1.4 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9b27a}
@@ -84,6 +84,7 @@ header{background:radial-gradient(120% 90% at 85% 0%,rgba(212,175,55,.10),transp
 .logo{width:48px;height:48px;border-radius:14px;background:#0a0a0a;border:1px solid rgba(212,175,55,.35);display:grid;place-items:center;font:800 14px Inter,sans-serif;letter-spacing:.04em;color:#d9b555}
 .brand h1{margin:0;font-size:clamp(22px,4vw,28px);font-weight:800;line-height:1.15}
 .brand p{margin:2px 0 0;font-size:14px;color:#9aa6b8}
+.brand h1,.brand p{display:none}
 nav{display:flex;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:14px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:none;font-size:15px;font-weight:500;border:0;background:transparent;color:#fff;opacity:.85;padding:9px 16px;min-height:44px;border-radius:10px;transition:.25s}
@@ -169,6 +170,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .rrp{font:700 12px Inter,sans-serif;background:var(--soft);color:var(--ink);border-radius:999px;padding:2px 8px;margin-inline-start:4px}
 </style>
 <div class="menu" id="menu" hidden>
+ <button data-t="bal"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span><span><b>منحنى الرصيد</b><small>رصيد الحساب من أول يوم لليوم</small></span></button>
  <button data-t="ch"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg></span><span><b>تحدي التمويل</b><small>كم باقي للهدف، وقداش تقدر تخسر اليوم</small></span></button>
  <button data-t="rr"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M5 8l-3 6h6z"/><path d="M19 8l-3 6h6z"/><path d="M5 8h14"/></svg></span><span><b>مخاطرة / عائد</b><small>النسبة ونسبة الفوز اللي تحتاجها</small></span></button>
  <button data-t="pnl"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg></span><span><b>ربح / خسارة</b><small>نتيجة صفقة من اللوت والأسعار</small></span></button>
@@ -413,6 +415,28 @@ form.tf[hidden]{display:none}
  </div>
 </section>
 
+<!-- منحنى الرصيد -->
+<style>
+.balhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#b_rng{min-width:250px;margin-top:0}
+.btip{min-height:22px;margin-top:12px;font-size:14px;color:var(--mut);text-align:center}
+.btip b{color:var(--ink)}
+#b_svg{display:block;width:100%;height:260px;margin-top:4px;touch-action:pan-y;direction:ltr}
+@media(max-width:700px){#b_svg{height:220px}#b_rng{min-width:0;width:100%}}
+</style>
+<section id="bal" hidden>
+ <button class="back" data-back>→ رجوع لليوميات</button>
+ <div class="res">
+  <div class="balhead">
+   <div><div class="cap">رصيد الحساب</div><div class="big n" id="b_now">$0</div><div class="cap" id="b_chg"></div></div>
+   <div class="seg" id="b_rng"><button data-v="all" aria-pressed="true">الكل</button><button data-v="week" aria-pressed="false">آخر أسبوع</button><button data-v="day" aria-pressed="false">اليوم</button></div>
+  </div>
+  <div class="btip" id="b_tip"></div>
+  <svg id="b_svg" role="img" aria-label="منحنى رصيد الحساب"></svg>
+  <div class="rows" id="b_rows"></div>
+ </div>
+</section>
+
 <!-- مخاطرة/عائد -->
 <section id="rr" hidden>
  <button class="back" data-back>→ رجوع لليوميات</button>
@@ -486,7 +510,7 @@ body{-webkit-tap-highlight-color:transparent}
 .tabbar{display:none}
 .wrap{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 @media(max-width:700px){
- header{padding:calc(env(safe-area-inset-top) + 12px) 0 64px}
+ header{padding:calc(env(safe-area-inset-top) + 12px) 0 50px}
  .quote{margin-top:18px}
  header nav{display:none}
  .brand h1{font-size:22px}.brand p{font-size:13px}
@@ -995,9 +1019,71 @@ async function connect(){
 }
 
 /* ===== عام ===== */
-const calc={acc:renderAcc,j:renderJ,rr:calcRR,pnl:calcPnl,ch:calcCh};
+/* ===== منحنى الرصيد ===== */
+const tmOf=t=>t.tm||(t.ts>1e11?(d=>pad(d.getHours())+':'+pad(d.getMinutes()))(new Date(t.ts)):'00:00');
+let balPts=[];
+function calcBal(){
+ const A=accOf(curAcc);if(!A){show('acc');return}
+ const base=(A.type==='prop'?+A.size:+A.bal)||0,rng=seg('b_rng')||'all';
+ const list=closed().map(t=>({t,k:t.d+' '+tmOf(t)})).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
+ let b=base;const all=[{k:(list[0]?.t.d||A.start||TODAY)+' 00:00',b:base,start:1}];
+ list.forEach(x=>{b+=net(x.t);all.push({k:x.k,b:Math.round(b*100)/100,t:x.t})});
+ let from='';
+ if(rng==='week'){const d=new Date(now);d.setDate(d.getDate()-6);from=ds(d.getFullYear(),d.getMonth(),d.getDate())}
+ if(rng==='day')from=TODAY;
+ let pts=all;
+ if(from){const before=all.filter(p=>p.k<from);const st=before.length?before[before.length-1].b:base;pts=[{k:from+' 00:00',b:st,start:1},...all.filter(p=>p.k>=from)]}
+ if(pts.length===1)pts.push({k:TODAY+' '+pad(now.getHours())+':'+pad(now.getMinutes()),b:pts[0].b,now:1});
+ balPts=pts;
+ const cur=all[all.length-1].b,st=pts[0].b,ch=pts[pts.length-1].b-st;
+ $('b_now').textContent=usd(cur);
+ $('b_chg').innerHTML=`<span class="n ${ch>=0?'good':'bad'}">${sgn(ch)} (${st?(ch>=0?'+':'')+fx(ch/st*100):'0.00'}%)</span> ${rng==='all'?'من البداية':rng==='week'?'في آخر 7 أيام':'اليوم'}`;
+ let peak=-Infinity,dd=0;pts.forEach(p=>{peak=Math.max(peak,p.b);dd=Math.max(dd,peak-p.b)});
+ const n=pts.filter(p=>p.t).length,hi=Math.max(...pts.map(p=>p.b)),lo=Math.min(...pts.map(p=>p.b));
+ $('b_rows').innerHTML=row('رصيد البداية',usd(st))+row('أعلى رصيد',usd(hi),'good')+row('أقل رصيد',usd(lo),'bad')+row('أكبر تراجع',dd?'-'+usd(dd):usd(0),dd?'bad':'')+row('عدد الصفقات',n)
+  +(A.type==='prop'&&+A.ml?row('حد الخسارة القصوى',usd(+A.size*(1-A.ml/100),0)):'');
+ if(rng==='day'&&!n)$('b_tip').textContent='ما فيش صفقات مقفولة اليوم';else tipAt(pts.length-1);
+ drawBal();
+}
+function drawBal(){
+ const svg=$('b_svg'),W=svg.clientWidth||600,H=svg.clientHeight||240,P={l:8,r:8,t:16,b:26},pts=balPts;if(!pts.length)return;
+ const A=accOf(curAcc),floor=A&&A.type==='prop'&&+A.ml?+A.size*(1-A.ml/100):null;
+ let lo=Math.min(...pts.map(p=>p.b)),hi=Math.max(...pts.map(p=>p.b));
+ if(floor!=null&&lo-floor<(hi-lo)*.6+1)lo=Math.min(lo,floor);
+ const pad2=(hi-lo)*.08||Math.max(1,hi*.002);lo-=pad2;hi+=pad2;
+ const X=i=>P.l+(pts.length>1?i/(pts.length-1):.5)*(W-P.l-P.r),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
+ const st=pts[0].b,end=pts[pts.length-1].b,up=end>=st,col=up?'var(--good)':'var(--bad)';
+ const line=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(p.b).toFixed(1)).join('');
+ const area=line+`L${X(pts.length-1).toFixed(1)},${H-P.b}L${X(0).toFixed(1)},${H-P.b}Z`;
+ const lbl=k=>{const [d,t]=k.split(' ');const [,m,dd]=d.split('-').map(Number);return seg('b_rng')==='day'?t:`${dd} ${MONTHS[m-1]}`};
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up?'#16a34a':'#dc2626'}" stop-opacity=".22"/><stop offset="1" stop-color="${up?'#16a34a':'#dc2626'}" stop-opacity="0"/></linearGradient></defs>
+ <line x1="${P.l}" x2="${W-P.r}" y1="${Y(st).toFixed(1)}" y2="${Y(st).toFixed(1)}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="4 5" opacity=".6"/>
+ ${floor!=null&&floor>=lo?`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(floor).toFixed(1)}" y2="${Y(floor).toFixed(1)}" stroke="var(--bad)" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/><text x="${P.l+2}" y="${(Y(floor)+14).toFixed(1)}" font-size="11" fill="var(--bad)" text-anchor="start" font-family="Inter,Tajawal" direction="rtl" unicode-bidi="plaintext">حد الخسارة ${esc(usd(floor,0))}</text>`:''}
+ <path d="${area}" fill="url(#bg1)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+ <text x="${P.l}" y="${H-7}" font-size="11.5" fill="var(--mut)" font-family="Inter,Tajawal">${esc(lbl(pts[0].k))}</text>
+ <text x="${W-P.r}" y="${H-7}" font-size="11.5" fill="var(--mut)" text-anchor="end" font-family="Inter,Tajawal">${esc(lbl(pts[pts.length-1].k))}</text>
+ <line id="b_cx" y1="${P.t}" y2="${H-P.b}" stroke="var(--mut)" stroke-width="1" opacity="0"/><circle id="b_dot" r="5" fill="${col}" stroke="var(--sf)" stroke-width="2.5" cx="${X(pts.length-1)}" cy="${Y(end)}"/>`;
+ svg._X=X;svg._Y=Y;
+}
+function tipAt(i){
+ const p=balPts[i];if(!p)return;const [d,t]=p.k.split(' ');const [,m,dd]=d.split('-').map(Number);
+ $('b_tip').innerHTML=`<b class="n">${usd(p.b)}</b> • ${dd} ${MONTHS[m-1]}${p.start?'':' '+t}${p.t?` • <span class="n ${net(p.t)>=0?'good':'bad'}">${sgn(net(p.t))}</span> ${esc(p.t.sym)} ${p.t.dir>0?'BUY':'SELL'}`:p.start?' • البداية':''}`;
+}
+function balMove(e){
+ const svg=$('b_svg');if(!svg._X||!balPts.length)return;
+ const r=svg.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+ let bi=0,bd=1e9;balPts.forEach((p,i)=>{const d=Math.abs(svg._X(i)-x);if(d<bd){bd=d;bi=i}});
+ const c=$('b_cx'),dot=$('b_dot');c.setAttribute('x1',svg._X(bi));c.setAttribute('x2',svg._X(bi));c.setAttribute('opacity','.5');
+ dot.setAttribute('cx',svg._X(bi));dot.setAttribute('cy',svg._Y(balPts[bi].b));tipAt(bi);
+}
+$('b_svg').addEventListener('pointermove',balMove);$('b_svg').addEventListener('pointerdown',balMove);
+$('b_svg').addEventListener('touchmove',balMove,{passive:true});
+const balRO=new ResizeObserver(()=>{if(cur==='bal')drawBal()});balRO.observe($('b_svg'));
+
+const calc={acc:renderAcc,j:renderJ,rr:calcRR,pnl:calcPnl,ch:calcCh,bal:calcBal};
 let cur='acc';
-function rerender(){if(cur==='acc'&&$('af').hidden)renderAcc();else if(cur==='j'&&$('tf').hidden)renderJ();else if(cur==='ch')calcCh()}
+function rerender(){if(cur==='acc'&&$('af').hidden)renderAcc();else if(cur==='j'&&$('tf').hidden)renderJ();else if(cur==='ch')calcCh();else if(cur==='bal')calcBal()}
 const KEY='tradecalc-v1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
@@ -1019,8 +1105,8 @@ function show(t){
  const A=accOf(curAcc);
  $('hsub').textContent=A&&t!=='acc'?accLabel(A)+' • '+typeLabel(A):'حساباتك ويومياتك في مكان واحد';
  document.querySelector('#menu [data-t="ch"]').hidden=!A||A.type!=='prop';
- document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.id==='menuBtn'?['rr','pnl','ch'].includes(t):b.dataset.t===t));
- document.querySelectorAll('#tabbar [data-tt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tt===t||(b.dataset.tt==='tools'&&['rr','pnl'].includes(t))));
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.id==='menuBtn'?['rr','pnl','ch','bal'].includes(t):b.dataset.t===t));
+ document.querySelectorAll('#tabbar [data-tt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tt===t||(b.dataset.tt==='tools'&&['rr','pnl','bal'].includes(t))));
  document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!==t);
  try{localStorage.setItem(KEY+'-tab',t)}catch(e){}
  calc[t]();
