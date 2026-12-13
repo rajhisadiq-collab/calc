@@ -67,6 +67,7 @@ input[hidden]{display:none}
   <button>0</button>
   <button class="x" data-k="del" aria-label="مسح">⌫</button>
  </div>
+ <button id="fReset" hidden style="border:0;background:transparent;color:rgba(255,255,255,.55);font:500 13px Tajawal,sans-serif;min-height:36px">إعادة تفعيل Face ID</button>
  <div class="lkask" id="lkAsk" hidden>
   <b>تبي تفتح ببصمة الوجه المرة الجاية؟</b>
   <div><button id="fYes" style="background:#fff;color:#0f766e">فعّل Face ID</button><button id="fNo" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)">لاحقاً</button></div>
@@ -1149,7 +1150,8 @@ async function checkPin(p){
 async function faceOK(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
 function unlock(){$('lock').hidden=true;document.body.style.overflow='';pin='';dots();rerender()}
 function lockNow(){$('lock').hidden=false;$('lkAsk').hidden=true;$('pad').hidden=false;$('dots').hidden=false;$('lkMsg').textContent='ادخل رمز الدخول';pin='';dots();document.body.style.overflow='hidden';
- if(lsGet(FKEY))setTimeout(face,250)}
+ $('fReset').hidden=!lsGet(FKEY);
+ if(lsGet(FKEY))face()}
 async function face(){
  const id=lsGet(FKEY);if(!id||busy)return;busy=true;
  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:b64d(id)}],userVerification:'required',timeout:60000}});busy=false;unlock()}
@@ -1178,6 +1180,9 @@ $('pad').addEventListener('click',async e=>{
   else{fails++;if(fails>=5){waitUntil=Date.now()+30000;fails=0}$('lkMsg').textContent='الرمز غلط';const d=$('dots');d.classList.remove('err');void d.offsetWidth;d.classList.add('err');pin='';setTimeout(dots,350)}}
 });
 $('lockNow').addEventListener('click',lockNow);
+// لو المتصفح منع الطلب التلقائي، أول لمسة على الشاشة تفتح Face ID
+$('lock').addEventListener('click',e=>{if(!e.target.closest('#pad,#lkAsk,#fReset')&&lsGet(FKEY))face()});
+$('fReset').addEventListener('click',()=>{lsSet(FKEY,null);lsSet(ASKED,null);$('fReset').hidden=true;$('lkMsg').textContent='ادخل الرمز، وبعدها فعّل Face ID من جديد'});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockedAt=Date.now();else if(lockedAt&&Date.now()-lockedAt>120000&&$('lock').hidden)lockNow()});
 lockNow();
 
