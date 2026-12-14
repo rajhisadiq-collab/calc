@@ -1196,6 +1196,11 @@ $('chs').addEventListener('click',()=>show('ch'));
 show('acc');
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('j')));
 connect();
+/* تحديث تلقائي: لو فيه نسخة أحدث على GitHub، يعيد التحميل */
+const APPV='4';
+async function chkVer(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const {v}=await r.json();
+ if(v&&v!==APPV&&$('tf').hidden&&$('af').hidden){location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
+chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
 /* ===== القفل ===== */
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
