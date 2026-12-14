@@ -1199,7 +1199,7 @@ connect();
 /* تحديث تلقائي: لو فيه نسخة أحدث على GitHub، يعيد التحميل */
 const APPV='4';
 async function chkVer(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const {v}=await r.json();
- if(v&&v!==APPV&&$('tf').hidden&&$('af').hidden){location.replace(location.pathname+'?v='+encodeURIComponent(v))}}catch(e){}}
+ if(v&&v!==APPV&&$('tf').hidden&&$('af').hidden){let k='tj-upd-'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+'&r='+Date.now())}}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 
 /* ===== القفل ===== */
