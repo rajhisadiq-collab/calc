@@ -784,7 +784,7 @@ function card(t,withDate){
  let h=`<div class="tr">
   <span class="gr">${esc(t.g==='-'||!t.g?'—':t.g)}</span>
   <div><b class="n">${esc(t.sym)}</b> <span class="m">${t.dir>0?'BUY':'SELL'}${t.lot?' • '+fx(+t.lot)+' لوت':''}${date}</span>${pn?`<span class="rrp n">R:R 1:${fx(rrNet(t))}</span>`:''}
-   ${t.sl!=null?`<div class="lv n"><span>IN ${esc(t.en)}</span><span class="bad">SL ${esc(t.sl)}</span><span style="color:var(--blue)">TP ${esc(t.tp)}</span></div>`:t.en!=null&&t.ex!=null&&t.en!==''?`<div class="lv n"><span>IN ${esc(t.en)}</span><span>OUT ${esc(t.ex)}</span>${t.tm?`<span>${esc(t.tm)}</span>`:''}</div>`:''}</div>
+   ${t.sl!=null?`<div class="lv n"><span>IN ${esc(t.en)}</span><span class="bad">SL ${esc(t.sl)}</span><span style="color:var(--blue)">TP ${esc(t.tp)}</span></div>`:t.en!=null&&t.ex!=null&&t.en!==''?`<div class="lv n"><span>IN ${esc(t.en)}</span><span>OUT ${esc(t.ex)}</span>${t.tm?`<span>${esc(t12(t.tm))}</span>`:''}</div>`:''}</div>
   ${st==='open'?`<span class="pill o">${pl[1]}</span>`:`<div style="text-align:end"><span class="p n ${net(t)>=0?'good':'bad'}">${sgn(net(t))}</span>${fee(t)?`<br><span class="cap n" style="font-size:12px">${sgn(+t.pnl)} − عمولة ${usd(fee(t))}</span>`:''}<br><span class="pill ${pl[0]}">${pl[1]}</span></div>`}`;
  if(st==='open'&&pn){
   h+=`<div class="hit"><button class="tp" data-hit="tp" data-id="${esc(t.id)}">ضرب التيك بروفت<small class="n">+${usd(pn.rew-fee(t))}</small></button><button class="sl" data-hit="sl" data-id="${esc(t.id)}">ضرب الستوب<small class="n">-${usd(pn.risk+fee(t))}</small></button></div>`;
@@ -1086,7 +1086,7 @@ function drawBal(){
  const st=pts[0].b,end=pts[pts.length-1].b,up=end>=st,col=up?'var(--good)':'var(--bad)';
  const line=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(p.b).toFixed(1)).join('');
  const area=line+`L${X(pts.length-1).toFixed(1)},${H-P.b}L${X(0).toFixed(1)},${H-P.b}Z`;
- const lbl=k=>{const [d,t]=k.split(' ');const [,m,dd]=d.split('-').map(Number);return seg('b_rng')==='day'?t:`${dd} ${MONTHS[m-1]}`};
+ const lbl=k=>{const [d,t]=k.split(' ');const [,m,dd]=d.split('-').map(Number);return seg('b_rng')==='day'?t12(t):`${dd} ${MONTHS[m-1]}`};
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  svg.innerHTML=`<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up?'#16a34a':'#dc2626'}" stop-opacity=".22"/><stop offset="1" stop-color="${up?'#16a34a':'#dc2626'}" stop-opacity="0"/></linearGradient></defs>
  <line x1="${P.l}" x2="${W-P.r}" y1="${Y(st).toFixed(1)}" y2="${Y(st).toFixed(1)}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="4 5" opacity=".6"/>
@@ -1099,7 +1099,7 @@ function drawBal(){
 }
 function tipAt(i){
  const p=balPts[i];if(!p)return;const [d,t]=p.k.split(' ');const [,m,dd]=d.split('-').map(Number);
- $('b_tip').innerHTML=`<b class="n">${usd(p.b)}</b> • ${dd} ${MONTHS[m-1]}${p.start?'':' '+t}${p.t?` • <span class="n ${net(p.t)>=0?'good':'bad'}">${sgn(net(p.t))}</span> ${esc(p.t.sym)} ${p.t.dir>0?'BUY':'SELL'}`:p.start?' • البداية':''}`;
+ $('b_tip').innerHTML=`<b class="n">${usd(p.b)}</b> • ${dd} ${MONTHS[m-1]}${p.start?'':' '+t12(t)}${p.t?` • <span class="n ${net(p.t)>=0?'good':'bad'}">${sgn(net(p.t))}</span> ${esc(p.t.sym)} ${p.t.dir>0?'BUY':'SELL'}`:p.start?' • البداية':''}`;
 }
 function balMove(e){
  const svg=$('b_svg');if(!svg._X||!balPts.length)return;
@@ -1114,7 +1114,8 @@ const balRO=new ResizeObserver(()=>{if(cur==='bal')drawBal()});balRO.observe($('
 
 /* ===== الجلسات (بتوقيت طرابلس UTC+2) ===== */
 const SESS=[{n:'طوكيو',f:'🇯🇵',o:[2,0],h:9},{n:'لندن',f:'🇬🇧',o:[10,30],h:9},{n:'نيويورك',f:'🇺🇸',o:[16,30],h:9}];
-const TZO=2*36e5,hm=(h,m)=>pad(h%24)+':'+pad(m);
+const TZO=2*36e5,hm=(h,m)=>{h=((h%24)+24)%24;return `${h%12||12}${m?':'+pad(m):''} ${h<12?'AM':'PM'}`};
+const t12=x=>{if(!x)return '';const [a,b]=String(x).split(':').map(Number);return isFinite(a)?hm(a,b||0):x};
 function sessAt(s,t){
  const d0=new Date(t+TZO),base=Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),d0.getUTCDate());let nx=null;
  for(let d=-1;d<=8;d++){const day=base+d*864e5,wd=new Date(day).getUTCDay();if(wd===0||wd===6)continue;
@@ -1127,7 +1128,7 @@ function dur(ms){const x=Math.max(0,Math.floor(ms/1e3)),d=Math.floor(x/86400),h=
 function renderSess(){
  if($('sess').hidden)return;
  const t=Date.now(),L=new Date(t+TZO);
- $('clk').textContent=`Tripoli ${pad(L.getUTCHours())}:${pad(L.getUTCMinutes())} • ${pad(new Date(t).getUTCHours())}:${pad(new Date(t).getUTCMinutes())}Z`;
+ $('clk').textContent=`Tripoli ${hm(L.getUTCHours(),L.getUTCMinutes()).replace(/^(\d+) /,'$1:00 ')} • UTC ${hm(new Date(t).getUTCHours(),new Date(t).getUTCMinutes()).replace(/^(\d+) /,'$1:00 ')}`;
  const st=SESS.map(s=>({s,x:sessAt(s,t)})),closedNext=st.filter(a=>!a.x.on).sort((a,b)=>a.x.st-b.x.st)[0];
  $('slist').innerHTML=st.map(({s,x})=>{
   const nx=!x.on&&closedNext&&closedNext.s===s,end=new Date(x.en+TZO),pr=x.on?(t-x.st)/(x.en-x.st)*100:0;
