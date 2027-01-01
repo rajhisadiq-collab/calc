@@ -377,7 +377,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.6</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.7</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -516,9 +516,9 @@ function render(){
   if(picks)picks=new Set([...picks].filter(id=>S.debts.some(d=>d.id===id&&bal(d)>0.004)));
   const PK=picks?S.debts.filter(d=>picks.has(d.id)):[];$('#pkBar').hidden=!picks;$('#pkOn').setAttribute('aria-pressed',!!picks);$('#pkOn').textContent=picks?'إلغاء':'تحديد';
   $('#pkSum').textContent=f(PK.reduce((a,d)=>a+bal(d),0))+' د.ل';$('#pkN').textContent=PK.length?'محدد: '+PK.length:'اضغط على الأسماء';$('#pkGo').disabled=!PK.length;$('#pkGo').textContent=PK.length===1?'صكره':'صكرهم';
-  const flat=S.dv==='s';$('#dView').style.display=S.debts.length>1?'':'none';document.querySelectorAll('#dView button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.dv==='s')===flat));
-  const FL=flat?S.debts.map(d=>[d,-1]).filter(([d])=>!q||norm(d.name).includes(q)||norm(d.note).includes(q)).sort(([a],[b])=>(bal(a)<=0.004)-(bal(b)<=0.004)||bal(a)-bal(b)):[],FO=FL.filter(([d])=>bal(d)>0.004);
-  $('#debts').innerHTML=S.debts.length?(flat?(FL.length?`<div class="card gc" style="grid-column:1/-1"><div class="grp"><span>من الأصغر للأكبر</span><small>${FO.length} · ${f(FO.reduce((a,[d])=>a+bal(d),0))} د.ل</small></div>`+FL.map(([d,i])=>card(d,i)).join('')+'</div>':''):[0,1,2,3].map(c=>{const L=S.debts.map((d,i)=>[d,i]).filter(([d])=>+(d.cat??3)===c&&(!q||norm(d.name).includes(q)||norm(d.note).includes(q)));if(!L.length)return'';
+  const flat=S.dv==='s'||S.dv==='b',big=S.dv==='b',FT=big?'من الأكبر للأصغر':'من الأصغر للأكبر';$('#dView').style.display=S.debts.length>1?'':'none';document.querySelectorAll('#dView button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.dv==='s')===flat));$('#dView [data-dv=s]').textContent=FT+(flat?' ⇅':'');
+  const FL=flat?S.debts.map(d=>[d,-1]).filter(([d])=>!q||norm(d.name).includes(q)||norm(d.note).includes(q)).sort(([a],[b])=>(bal(a)<=0.004)-(bal(b)<=0.004)||(big?bal(b)-bal(a):bal(a)-bal(b))):[],FO=FL.filter(([d])=>bal(d)>0.004);
+  $('#debts').innerHTML=S.debts.length?(flat?(FL.length?`<div class="card gc" style="grid-column:1/-1"><div class="grp"><span>${FT}</span><small>${FO.length} · ${f(FO.reduce((a,[d])=>a+bal(d),0))} د.ل</small></div>`+FL.map(([d,i])=>card(d,i)).join('')+'</div>':''):[0,1,2,3].map(c=>{const L=S.debts.map((d,i)=>[d,i]).filter(([d])=>+(d.cat??3)===c&&(!q||norm(d.name).includes(q)||norm(d.note).includes(q)));if(!L.length)return'';
     return`<div class="card gc"><div class="grp"><span><i style="background:${CC[c]}"></i>${CN[c]}</span><small>${L.length} · ${f(L.reduce((a,[d])=>a+bal(d),0))} د.ل</small></div>`+L.map(([d,i])=>card(d,i)).join('')+'</div>'}).join(''))
     +(q&&!S.debts.some(d=>norm(d.name).includes(q)||norm(d.note).includes(q))?`<div class="card empty" style="grid-column:1/-1">ما لقيتش «${esc($('#q').value)}» <div class="row mt" style="justify-content:center"><button class="pri" data-act="addq">+ سجله كدين جديد</button></div></div>`:'')
     :`<div class="card empty">ما فيش ديون مسجلة. <div class="row mt" style="justify-content:center"><button class="pri" data-act="add">+ ضيف أول دين</button><button data-act="demo">جرب بمثال</button></div></div>`;
@@ -540,7 +540,7 @@ $('#pkOn').onclick=$('#pkOff').onclick=()=>{picks=picks?null:new Set();$('#toast
 $('#pkGo').onclick=()=>{const L=picks?S.debts.filter(d=>picks.has(d.id)&&bal(d)>0.004):[];if(!L.length)return;keep();let t=0;
   for(const d of L){const a=bal(d);t+=a;S.pays.push({id:uid(),d:d.id,a,t:today,n:'تصكير كامل'})}
   picks=null;save();toast(L.length===1?`صكرت دين ${L[0].name} ✓ ${f(t)} د.ل`:`صكرت ${L.length===2?'دينين':L.length+(L.length>10?' دين':' ديون')} ✓ المجموع ${f(t)} د.ل`)};
-$('#dView').onclick=e=>{const b=e.target.closest('[data-dv]');if(b){S.dv=b.dataset.dv;save()}};
+$('#dView').onclick=e=>{const b=e.target.closest('[data-dv]');if(b){S.dv=b.dataset.dv&&S.dv==='s'?'b':b.dataset.dv;save()}};
 $('#more').onclick=()=>{showAll=!showAll;render()};
 function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),6000)}
 const keep=()=>snap=JSON.stringify(S);
@@ -830,7 +830,7 @@ lock();
 }
 </script>
 <script>
-{const V='4.6';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+{const V='4.7';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>
