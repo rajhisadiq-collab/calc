@@ -1,0 +1,2 @@
+Icons rest, med, car, tel, fam, coffee, tag: Fluent Emoji, Copyright (c) Microsoft Corporation, MIT License.
+https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE

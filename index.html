@@ -167,6 +167,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .iot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.iot button{padding:10px 8px;text-align:start;font-weight:400;line-height:1.4}.iot span{display:block;font-size:13px;color:var(--mute)}.iot b{font-size:clamp(15px,4.6vw,19px);white-space:nowrap}.iot [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.in{color:var(--ok)}.out{color:var(--brick)}
 .tx>b{direction:ltr}.iot b{display:block;direction:ltr;text-align:right}
 .io .wd{grid-column:1/-1;background:none!important;border:1px solid rgb(255 255 255/.45)!important}
+.im{background:none;object-fit:contain}.cg .im{width:46px;height:46px}
 </style>
 </head>
 <body>
@@ -297,6 +298,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><button id="copy" style="padding:8px 4px">نسخ البيانات</button><button id="imp" class="ghost" style="padding:8px 4px">استرجاع</button><button id="chPin" class="ghost" style="padding:8px 4px">تغيير الرمز</button></div>
     <textarea id="impTxt" rows="4" class="mt" style="display:none" placeholder="الصق النسخة هنا ثم اضغط استرجاع"></textarea>
   </div>
+  <div class="card" id="cWid"><h2>الويدجت</h2><p id="wSt" role="status" style="margin-top:0;color:var(--mute);font-size:14px"></p><div id="wBt"></div></div>
   <div class="card">
     <h2>بداية الشهر</h2>
     <p style="margin-top:0;color:var(--mute);font-size:14px">لو تحسب من نزول المرتب مش من يوم 1، اختار اليوم. مثلاً 25 يعني شهر فبراير يبدا من 25 يناير.</p>
@@ -334,10 +336,10 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 </form></div>
 
 <div class="sheet" id="sheetW"><form class="card" id="fW" novalidate>
-  <div class="hd"><h2>حركات الويدجت</h2><button type="button" class="mini" data-close>إغلاق</button></div>
-  <p id="wMsg" role="status" style="margin:0 0 10px;color:var(--mute)">في الويدجت اضغط «انقل للتطبيق»، بعدها «انسخ الحركات»، والصق النص هنا.</p>
-  <textarea id="wTxt" rows="3" aria-label="نص حركات الويدجت"></textarea>
-  <div class="row mt"><button class="pri" type="submit" style="flex:1">دخلها</button></div>
+  <div class="hd"><h2>اربط الويدجت</h2><button type="button" class="mini" data-close>إغلاق</button></div>
+  <p id="wMsg" role="status" style="margin:0 0 10px;color:var(--mute)">في الويدجت اضغط «الربط»، بعدها «انسخ الكود»، والصقه هنا. مرة وحدة بس.</p>
+  <textarea id="wTxt" rows="3" aria-label="كود الربط"></textarea>
+  <div class="row mt"><button class="pri" type="submit" style="flex:1">اربط</button></div>
 </form></div>
 
 <div class="sheet" id="sheetD"><form class="card" id="fD">
@@ -362,7 +364,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 3.2</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.0</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -587,15 +589,19 @@ $('#sugg').addEventListener('click',e=>{const b=e.target.closest('[data-amt]');i
 $('#q').addEventListener('input',e=>{q=norm(e.target.value);render()});
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));S.bk=Date.now();save();toast('تم النسخ — خليها في الملاحظات عندك')}catch(e){const t=$('#impTxt');t.style.display='block';t.value=JSON.stringify(S);t.select();toast('انسخ النص من المربع')}};
 $('#imp').onclick=()=>{const t=$('#impTxt');if(t.style.display!=='block'||!t.value.trim()){t.style.display='block';t.value='';t.focus();return}
-  try{const o=JSON.parse(t.value);if(!Array.isArray(o.debts)||!Array.isArray(o.pays))throw 0;keep();const hold=Array.isArray(o.exp)?{}:{exp:S.exp,inc:S.inc,fix:S.fix,lim:S.lim,cats:S.cats,sd:S.sd};S=fill(Object.assign({budget:1000,strat:'small',start:curYM,target:'',adds:[],cur:null},o,hold));P=null;t.value='';t.style.display='none';save();toast('تم الاسترجاع')}catch(e){toast('النص هذا مش نسخة صحيحة')}};
+  try{const o=JSON.parse(t.value);if(!Array.isArray(o.debts)||!Array.isArray(o.pays))throw 0;keep();const hold=Array.isArray(o.exp)?{}:{exp:S.exp,inc:S.inc,fix:S.fix,lim:S.lim,cats:S.cats,sd:S.sd};S=fill(Object.assign({budget:1000,strat:'small',start:curYM,target:'',adds:[],cur:null},o,hold,{wk:S.wk||o.wk||'',wd:[...new Set([...(S.wd||[]),...(o.wd||[])])].slice(-500)}));P=null;t.value='';t.style.display='none';save();toast('تم الاسترجاع')}catch(e){toast('النص هذا مش نسخة صحيحة')}};
 
 // ======== expenses ========
 // S.exp {id,a,c,n,t,w,fx}  S.inc {id,a,n,t,w,fx}  S.fix {id,k:'e'|'i',a,n,c,day,w}  S.lim {cat:amount}  S.cats custom [{id,n}]  S.sd first day of the money month
-const CATS=[['food','أكل ومقاضي'],['cafe','مطاعم وقهاوي'],['car','سيارة وبنزين'],['home','بيت وفواتير'],['tel','نت ورصيد'],['med','صحة ودواء'],['fam','العيلة والصغار'],['shop','لبس وشراء'],['tag','أخرى']].map(([id,n],i)=>({id,n,ic:id,k:`var(--c${i+1})`}));
+const CATS=[['rest','مطاعم وماكلة من برا'],['med','دواء وعلاج'],['car','بنزين'],['tel','كروت ونت'],['fam','العيلة والصغار'],['shisha','ارقيلة'],['coffee','قهاوي'],['tag','أخرى']].map(([id,n],i)=>({id,n,img:id,k:id==='tag'?'var(--c9)':`var(--c${i+1})`}));
+// kinds of the first version: kept only while an old entry still uses them
+const OLDC=[['food','أكل ومقاضي'],['cafe','مطاعم وقهاوي'],['home','بيت وفواتير'],['shop','لبس وشراء']].map(([id,n])=>({id,n,ic:id,old:1,k:'var(--c9)'}));
+const WCODE=['food','cafe','car','home','tel','med','fam','shop','tag'];
 function fill(o){for(const k of['exp','inc','fix','cats'])if(!Array.isArray(o[k]))o[k]=[];if(!o.lim||typeof o.lim!=='object')o.lim={};if(!(o.sd>=1&&o.sd<=28))o.sd=1;return o}
-const cats=()=>[...CATS.slice(0,8),...S.cats.map(c=>({id:c.id,n:c.n,ic:'tag',k:'var(--c9)'})),CATS[8]];
-const cat=id=>cats().find(c=>c.id===id)||CATS[8];
-const ico=(c)=>`<span class="ci" style="--k:${c.k}"><svg class="ic"><use href="#i-${c.ic}"/></svg></span>`;
+const usedC=id=>S.exp.some(e=>e.c===id)||S.fix.some(e=>e.c===id);
+const cats=()=>[...CATS.slice(0,7),...S.cats.map(c=>({id:c.id,n:c.n,ic:'tag',k:'var(--c9)'})),...OLDC.filter(c=>usedC(c.id)),CATS[7]];
+const cat=id=>cats().find(c=>c.id===id)||CATS[7];
+const ico=(c)=>c.img?`<img class="ci im" src="c/${c.img}.png" alt="" width="42" height="42">`:`<span class="ci" style="--k:${c.k}"><svg class="ic"><use href="#i-${c.ic}"/></svg></span>`;
 const INC={ic:'in',k:'var(--ok)'};
 const sum=l=>l.reduce((a,x)=>a+ +x.a,0);
 // Arabic digits and separators; "1,500" is a thousand, "1,5" is one and a half
@@ -624,7 +630,7 @@ function renderX(){
       +(cur&&M.left>=0?`<div class="day">${M.free>0?`تقدر تصرف <b>${f(Math.floor(M.free/left))} د.ل</b> في اليوم، لمدة ${left} يوم`:'الباقي ما يغطيش الثابت اللي مازال'}${M.due?`<br><small>بعد ما حسبت ${f(M.due)} د.ل ثابت مازال ما اندفعش</small>`:''}</div>`:'')
     :`<div class="lb">${cur?'صرفت هالشهر':'صرفت في الشهر هذا'}</div><div class="num">${f(M.sp+M.dp)}<small>د.ل</small></div>${cur?`<form id="salF" novalidate><label for="salA">قداش مرتبك؟ نحسبلك الفاضل وصرف كل يوم</label><div><input id="salA" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><button>سجله</button></div><label class="ck"><input type="checkbox" id="salR" checked>ينزل كل شهر</label></form>`:''}`)
     +(M.exI&&cur?`<p style="margin-top:10px">مازال متوقع يدخلك ${f(M.exI)} د.ل</p>`:'')
-    +`<div class="k"><div><b>${f(M.in)}</b><span>وارد</span></div><div><b>${f(M.sp)}</b><span>مصروفات</span></div><div><b>${f(M.dp)}</b><span>سداد ديون</span></div></div><div class="io"><button data-x="inc">+ وارد</button><button data-x="out">− خارج</button><button data-x="wid" class="wd">جيب من الويدجت</button></div>`;
+    +`<div class="k"><div><b>${f(M.in)}</b><span>وارد</span></div><div><b>${f(M.sp)}</b><span>مصروفات</span></div><div><b>${f(M.dp)}</b><span>سداد ديون</span></div></div><div class="io"><button data-x="inc">+ وارد</button><button data-x="out">− خارج</button>${LINK&&!S.wk?'<button data-x="wid" class="wd">اربط الويدجت</button>':''}</div>`;
   // categories
   const by={};for(const e of M.ex){const c=cat(e.c).id;by[c]=(by[c]||0)+ +e.a}
   const parts=cats().filter(c=>by[c.id]),R=80,C=2*Math.PI*R;let o=0;
@@ -651,7 +657,7 @@ function renderX(){
   $('#xMon').innerHTML=six.map((p,i)=>`<button class="${p===P?'s':''}" data-x="per" data-id="${p}" aria-label="${mL(p)}: ${f(sv[i])} د.ل"><b>${sv[i]?f(Math.round(sv[i])):'—'}</b><span><i style="height:${sv[i]/sm*100}%"></i></span>${MN[+p.slice(5)-1]}</button>`).join('');
   const pd=pDays(prev).slice(0,cur?past:99),lim2=pd[pd.length-1],pv=sum(S.exp.filter(e=>perOf(e.t)===prev&&e.t<=lim2));
   $('#xCmp').textContent=pv&&M.sp?(Math.abs(M.sp-pv)/pv<.01?'زي الشهر اللي قبله':`${M.sp<pv?'أقل':'أكثر'} بـ ${Math.round(Math.abs(M.sp-pv)/pv*100)}% من ${cur?'نفس الفترة قبل شهر':'الشهر اللي قبله'}`):'';
-  renderT();
+  renderT();showW();
   // debts tab hint
   const H=money(nowP()),od=S.debts.some(d=>bal(d)>0.004),fr=Math.floor(H.free/50)*50;
   $('#xFree').innerHTML=H.in&&od&&fr>=100?`<p class="hint" style="margin:0 0 12px">الفاضل من دخلك بعد المصروفات والثابت: <b>${f(H.free)} د.ل</b>. خلي منه مصروف باقي الشهر قبل ما تخصصه للديون.</p>`:'';
@@ -684,11 +690,32 @@ $('#xHero').addEventListener('submit',e=>{e.preventDefault();const a=num($('#sal
 // ---- entries from the phone widget: "W1:time-amount-category_..." (base 36, amount x100). Known ids are skipped ----
 function takeW(txt){const m=/W1:([0-9a-z_-]+)/.exec(String(txt||''));if(!m)return -1;const known=new Set([...(S.wd||[]),...S.exp.map(e=>e.id)]),add=[];
   for(const x of m[1].split('_')){const q=/^([0-9a-z]{6,10})-([0-9a-z]{1,8})-([0-8])$/.exec(x);if(!q)continue;const id='w'+q[1],ms=parseInt(q[1],36),a=parseInt(q[2],36)/100,d=new Date(ms);
-    if(known.has(id)||!(a>0)||!(ms>1.6e12&&ms<=Date.now()+864e5))continue;known.add(id);add.push({id,z:ms,a,c:CATS[+q[3]].id,n:'',t:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),w:'c'})}
+    if(known.has(id)||!(a>0)||!(ms>1.6e12&&ms<=Date.now()+864e5))continue;known.add(id);add.push({id,z:ms,a,c:WCODE[+q[3]],n:'',t:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),w:'c'})}
   if(add.length){keep();S.exp.push(...add);S.wd=[...(S.wd||[]),...add.map(e=>e.id)].slice(-500);P=null;save()}
   toast(add.length?`دخلت ${add.length} حركة من الويدجت، مجموعها ${f(sum(add))} د.ل`:'كل حركات الويدجت موجودة من قبل');return add.length}
-async function fromW(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(takeW(t)<0){$('#wTxt').value='';openS('#sheetW');$('#wTxt').focus()}}
-$('#fW').onsubmit=e=>{e.preventDefault();const t=$('#wTxt').value;if(/W1:/.test(t)){closeS();takeW(t)}else $('#wMsg').textContent='النص هذا مش من الويدجت'};
+const FB='https://shkuba-5ced5-default-rtdb.europe-west1.firebasedatabase.app/x/',LINK=!/claude/.test(location.hostname);
+let wst='',pulling=false;
+function takeAny(t){const m=/P1:([0-9a-z]{28,40})/.exec(String(t||''));if(!m)return takeW(t);S.wk=m[1];save();toast('تم الربط ✓ أي خارج في الويدجت يتسجل هنا طول');pull();return 1}
+async function fromW(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(takeAny(t)<0){$('#wTxt').value='';openS('#sheetW');$('#wTxt').focus()}}
+$('#fW').onsubmit=e=>{e.preventDefault();const t=$('#wTxt').value;if(/W1:|P1:/.test(t)){closeS();takeAny(t)}else $('#wMsg').textContent='الكود هذا مش من الويدجت'};
+function showW(){$('#cWid').hidden=!LINK;$('#wSt').textContent=!S.wk?'اربطه مرة وحدة بس، وبعدها أي خارج تسجله في الويدجت يطلع هنا طول.':wst==='rules'?'الربط جاهز، لكن قواعد Firebase مازال ما فيهاش السطر الجديد.':wst==='net'?'ما فيش اتصال توا. يعاود وحده.':'مربوط ✓';
+  $('#wBt').innerHTML=S.wk?'<button class="ghost" data-x="unwid">فك الربط</button>':'<button class="pri" data-x="wid">اربط الويدجت</button>'}
+// The widget writes {id:{a,c,t,u}} or {id:{x:1}} (undone). Taken over here, checked on disk, then removed from the server.
+async function pull(){if(!S.wk||!LINK||pulling||document.hidden||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')||document.querySelector('.sheet.on'))return;pulling=true;const u=FB+S.wk+'.json',old=wst;
+  try{const r=await fetch(u,{cache:'no-store'});if(r.status===401||r.status===403){wst='rules';return}if(!r.ok)throw 0;wst='ok';const o=await r.json();if(!o||typeof o!=='object')return;
+    let n=0,tot=0,ch=false;const known=new Set([...(S.wd||[]),...S.exp.map(e=>e.id)]),del={};
+    for(const[k,m]of Object.entries(o)){if(!/^[0-9a-z]{6,10}$/.test(k)||!m||typeof m!=='object'){del[k]=null;continue}
+      const id='w'+k,ms=parseInt(k,36),a=Math.round(+m.a*100)/100,e=S.exp.find(x=>x.id===id);
+      if(m.x){if(e){S.exp=S.exp.filter(x=>x!==e);ch=true}S.wd=[...(S.wd||[]),id].slice(-500)}
+      else if(!(a>0&&a<1e6)||!(ms>1.6e12)){del[k]=null;continue}
+      else if(e){if(e.wa!==a){e.a=e.wa=a;ch=true}}
+      else if(!known.has(id)){const d=new Date(ms);S.exp.push({id,z:ms,a,wa:a,c:CATS.some(c=>c.id===m.c)?m.c:'tag',n:'',t:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),w:'c'});S.wd=[...(S.wd||[]),id].slice(-500);n++;tot+=a;ch=true}
+      if(m.x||Date.now()-(+m.u||0)>9e4)del[k]=null}
+    if(ch){snap=null;$('#toast').classList.remove('on');save();if(n)toast(`دخل من الويدجت: ${f(tot)} د.ل`)}
+    let disk='';try{disk=localStorage.getItem(LS)||''}catch(e){}
+    if(disk===JSON.stringify(S)&&Object.keys(del).length)await fetch(u,{method:'PATCH',body:JSON.stringify(del)});
+  }catch(e){wst='net'}finally{pulling=false;if(wst!==old)showW()}}
+setInterval(pull,15000);document.addEventListener('visibilitychange',()=>setTimeout(pull,300));setTimeout(pull,600);
 // ---- add / edit sheet ----
 let X={};
 const press=(box,k,v)=>document.querySelectorAll(box+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));
@@ -696,13 +723,13 @@ function drawX(){const e=X.k==='e',fixM=X.m==='fix';press('#xK','k',X.k);press('
   $('#xH').textContent=fixM?(X.id?'تعديل الثابت':'ثابت كل شهر'):X.id?(e?'تعديل الخارج':'تعديل الوارد'):e?'خارج جديد':'وارد جديد';
   $('#xK').hidden=!!X.id;$('#xCgW').hidden=!e;$('#xNl').textContent=e?'على شن؟ (اختياري)':'منين؟ (مرتب، شغل…)';
   $('#xTW').hidden=fixM;$('#xDW').hidden=!fixM;$('#xFW').hidden=fixM||!!X.id;$('#xMore').hidden=fixM||!!X.id;$('#xDel').hidden=!X.id;$('#xDel').textContent='حذف';
-  $('#xCg').innerHTML=cats().map(c=>`<button type="button" style="--k:${c.k}" data-c="${esc(c.id)}" aria-pressed="${c.id===X.c}">${ico(c)}${esc(c.n)}</button>`).join('')+`<button type="button" data-c="+" style="--k:var(--c9)">${ico({ic:'plus',k:'var(--c9)'})}جديد</button>`;
+  $('#xCg').innerHTML=cats().filter(c=>!c.old||c.id===X.c).map(c=>`<button type="button" style="--k:${c.k}" data-c="${esc(c.id)}" aria-pressed="${c.id===X.c}">${ico(c)}${esc(c.n)}</button>`).join('')+`<button type="button" data-c="+" style="--k:var(--c9)">${ico({ic:'plus',k:'var(--c9)'})}جديد</button>`;
   // one-tap fill from things bought at least twice
   const g={};if(!X.id&&!fixM&&e)for(const x of S.exp)if(x.n&&!x.fx){const k=norm(x.n);(g[k]=g[k]||{c:0}).c++;if(!g[k].x||x.t>=g[k].x.t)g[k].x=x}
   const qk=Object.values(g).filter(o=>o.c>1).sort((a,b)=>b.c-a.c).slice(0,8);X.qk=qk.map(o=>o.x);
   $('#xQk').innerHTML=X.qk.map((x,i)=>`<button type="button" data-q="${i}">${esc(x.n)} <b>${f(x.a)}</b></button>`).join('')}
 const prevX=()=>{const v=$('#xAmt').value,n=num(v);$('#xPrev').className='';$('#xPrev').textContent=v.trim()===''?'د.ل':n>=0?f(n)+' د.ل':'الرقم هذا مش واضح'};
-function openX(o){X={m:'new',k:'e',c:'food',w:'c',...o};if(!X.id&&!o.c){const l=S.exp[S.exp.length-1];if(l)X.w=l.w||'c'}
+function openX(o){X={m:'new',k:'e',c:o.m==='fix'?'tag':'rest',w:'c',...o};if(!X.id&&!o.c){const l=S.exp[S.exp.length-1];if(l)X.w=l.w||'c'}
   $('#xAmt').value=X.a||'';$('#xN').value=X.n||'';$('#xT').value=X.t||(P&&P!==nowP()?pB(P):today);$('#xT').max=today;$('#xD').value=X.day||1;$('#xF').checked=false;$('#xNcW').hidden=true;$('#xNc').value='';
   drawX();prevX();openS('#sheetX');$('#fX').scrollTop=0;if(!X.id)$('#xAmt').focus()}
 $('#fab').onclick=()=>openX({});$('#fixAdd').onclick=()=>openX({m:'fix'});
@@ -735,7 +762,7 @@ $('#cShow').onclick=()=>{closeS();xKind='';xCat=cId;xDay='';xLim=40;renderX();go
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,id=b.dataset.id;
   if(a==='inc')openX({k:'i'});else if(a==='out')openX({k:'e'});
   else if(a==='kind'){xKind=id;xLim=40;renderT()}
-  else if(a==='toDebt')go('Debt');else if(a==='wid')fromW();
+  else if(a==='toDebt')go('Debt');else if(a==='wid')fromW();else if(a==='unwid'){S.wk='';wst='';save();toast('تفك الربط')}
   else if(a==='cat'){cId=id;const c=cat(id),v=sum(money(P).ex.filter(e=>cat(e.c).id===id));$('#cH').textContent=c.n;$('#cI').textContent=`صرفت ${f(v)} د.ل في ${mL(P)}`;$('#cL').value=S.lim[id]||'';openS('#sheetC')}
   else if(a==='day'){xDay=xDay===id?'':id;renderX()}
   else if(a==='per')setP(id);
@@ -788,7 +815,7 @@ lock();
 }
 </script>
 <script>
-{const V='3.2';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+{const V='4.0';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>

@@ -8,11 +8,13 @@ ul{list-style:none;margin:0;padding:4px 16px;background:var(--p);border:1px soli
 <body><main><h1 id="h">ما فيش حركات</h1><p id="s" role="status">سجل خارج من الويدجت الأول، وبعدها اضغط «انقل للتطبيق».</p><button id="c" hidden>انسخ الحركات</button><textarea id="x" rows="3" readonly hidden aria-label="نص الحركات"></textarea><ul id="l" hidden></ul></main>
 <script>
 {const $=i=>document.getElementById(i),N=['أكل','قهوة','بنزين','بيت','رصيد','دواء','الصغار','لبس','أخرى'];
-const go=()=>{const T=location.hash.slice(1).split('_').filter(x=>/^[0-9a-z]{6,10}-[0-9a-z]{1,8}-[0-8]$/.test(x));if(!T.length)return;
+const pair=k=>{$('h').textContent='اربط الويدجت بالتطبيق';$('s').textContent='انسخ الكود، وافتح التطبيق من الشاشة الرئيسية واضغط «اربط الويدجت». مرة وحدة بس.';$('c').textContent='انسخ الكود';$('c').hidden=false;const txt='P1:'+k;
+$('c').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('c').textContent='تم النسخ ✓'}catch(e){$('x').hidden=false;$('x').value=txt;$('x').select()}}};
+const go=()=>{const k=/^#P-([0-9a-z]{28,40})$/.exec(location.hash);if(k)return pair(k[1]);const T=location.hash.slice(1).split('_').filter(x=>/^[0-9a-z]{6,10}-[0-9a-z]{1,8}-[0-8]$/.test(x));if(!T.length)return;
 const R=T.map(x=>{const[t,a,c]=x.split('-');return{d:new Date(parseInt(t,36)),a:parseInt(a,36)/100,n:N[c]}}).reverse();
 $('h').textContent='انسخها والصقها في التطبيق';$('s').textContent='آخر '+R.length+' حركات من الويدجت. اللي نقلته قبل ما يتكررش.';
 $('l').replaceChildren(...R.map(r=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),m=document.createElement('small');s.textContent=r.n+' ';m.textContent=r.d.toLocaleDateString('en-GB',{day:'numeric',month:'numeric'});s.append(m);b.textContent=r.a.toLocaleString('en-US')+' د.ل';li.append(s,b);return li}));
 $('l').hidden=$('c').hidden=false;const txt='W1:'+T.join('_');
-$('c').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('s').textContent='تم النسخ ✓ افتح التطبيق من الشاشة الرئيسية واضغط «جيب من الويدجت».';$('c').textContent='تم النسخ ✓'}catch(e){$('x').hidden=false;$('x').value=txt;$('x').select();$('s').textContent='انسخ النص من المربع.'}}};
+$('c').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('s').textContent='تم النسخ ✓ افتح التطبيق من الشاشة الرئيسية واضغط «اربط الويدجت».';$('c').textContent='تم النسخ ✓'}catch(e){$('x').hidden=false;$('x').value=txt;$('x').select();$('s').textContent='انسخ النص من المربع.'}}};
 go();addEventListener('hashchange',go)}
 </script></body></html>
