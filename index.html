@@ -369,7 +369,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.3</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.4</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -598,14 +598,14 @@ $('#imp').onclick=()=>{const t=$('#impTxt');if(t.style.display!=='block'||!t.val
 
 // ======== expenses ========
 // S.exp {id,a,c,n,t,w,fx}  S.inc {id,a,n,t,w,fx}  S.fix {id,k:'e'|'i',a,n,c,day,w}  S.lim {cat:amount}  S.cats custom [{id,n}]  S.sd first day of the money month
-const CATS=[['rest','مطاعم وماكلة من برا'],['med','دواء وعلاج'],['car','بنزين'],['tel','كروت ونت'],['fam','العيلة والصغار'],['shisha','ارقيلة'],['coffee','قهاوي'],['tag','أخرى']].map(([id,n],i)=>({id,n,img:id,k:id==='tag'?'var(--c9)':`var(--c${i+1})`}));
+const CATS=[['food','مصروف الحوش'],['rest','مطاعم وماكلة من برا'],['med','دواء وعلاج'],['car','بنزين'],['tel','كروت ونت'],['fam','العيلة والصغار'],['shisha','ارقيلة'],['coffee','قهاوي'],['tag','أخرى']].map(([id,n],i)=>({id,n,img:id,k:id==='tag'?'var(--c9)':`var(--c${i||8})`}));
 // kinds of the first version: kept only while an old entry still uses them
-const OLDC=[['food','أكل ومقاضي'],['cafe','مطاعم وقهاوي'],['home','بيت وفواتير'],['shop','لبس وشراء']].map(([id,n])=>({id,n,ic:id,old:1,k:'var(--c9)'}));
+const OLDC=[['cafe','مطاعم وقهاوي'],['home','بيت وفواتير'],['shop','لبس وشراء']].map(([id,n])=>({id,n,ic:id,old:1,k:'var(--c9)'}));
 const WCODE=['food','cafe','car','home','tel','med','fam','shop','tag'];
 function fill(o){for(const k of['exp','inc','fix','cats'])if(!Array.isArray(o[k]))o[k]=[];for(const e of o.exp)if(e.w==='d')e.w='b';for(const e of o.fix)if(e.w==='d')e.w='b';if(!o.lim||typeof o.lim!=='object')o.lim={};if(!(o.sd>=1&&o.sd<=28))o.sd=1;return o}
 const usedC=id=>S.exp.some(e=>e.c===id)||S.fix.some(e=>e.c===id);
-const cats=()=>[...CATS.slice(0,7),...S.cats.map(c=>({id:c.id,n:c.n,ic:'tag',k:'var(--c9)'})),...OLDC.filter(c=>usedC(c.id)),CATS[7]];
-const cat=id=>cats().find(c=>c.id===id)||CATS[7];
+const cats=()=>[...CATS.slice(0,8),...S.cats.map(c=>({id:c.id,n:c.n,ic:'tag',k:'var(--c9)'})),...OLDC.filter(c=>usedC(c.id)),CATS[8]];
+const cat=id=>cats().find(c=>c.id===id)||CATS[8];
 const ico=(c)=>c.img?`<img class="ci im" src="c/${c.img}.png" alt="" width="42" height="42">`:`<span class="ci" style="--k:${c.k}"><svg class="ic"><use href="#i-${c.ic}"/></svg></span>`;
 const INC={ic:'in',k:'var(--ok)'};
 const sum=l=>l.reduce((a,x)=>a+ +x.a,0);
@@ -725,7 +725,7 @@ function drawX(){const e=X.k==='e',fixM=X.m==='fix';press('#xK','k',X.k);press('
   const qk=Object.values(g).filter(o=>o.c>1).sort((a,b)=>b.c-a.c).slice(0,8);X.qk=qk.map(o=>o.x);
   $('#xQk').innerHTML=X.qk.map((x,i)=>`<button type="button" data-q="${i}">${esc(x.n)} <b>${f(x.a)}</b></button>`).join('')}
 const prevX=()=>{const v=$('#xAmt').value,n=num(v);$('#xPrev').className='';$('#xPrev').textContent=v.trim()===''?'د.ل':n>=0?f(n)+' د.ل':'الرقم هذا مش واضح'};
-function openX(o){X={m:'new',k:'e',c:o.m==='fix'?'tag':'rest',w:'c',...o};if(!X.id&&!o.c){const l=S.exp[S.exp.length-1];if(l)X.w=l.w==='b'?'b':'c'}
+function openX(o){X={m:'new',k:'e',c:o.m==='fix'?'tag':'food',w:'c',...o};if(!X.id&&!o.c){const l=S.exp[S.exp.length-1];if(l)X.w=l.w==='b'?'b':'c'}
   $('#xAmt').value=X.a||'';$('#xN').value=X.n||'';$('#xT').value=X.t||(P&&P!==nowP()?pB(P):today);$('#xT').max=today;$('#xD').value=X.day||1;$('#xF').checked=false;$('#xNcW').hidden=true;$('#xNc').value='';
   drawX();prevX();openS('#sheetX');$('#fX').scrollTop=0;if(!X.id)$('#xAmt').focus()}
 $('#fab').onclick=()=>openX({});$('#fixAdd').onclick=()=>openX({m:'fix'});
@@ -811,7 +811,7 @@ lock();
 }
 </script>
 <script>
-{const V='4.3';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+{const V='4.4';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>
