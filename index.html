@@ -162,6 +162,10 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 @media(min-width:800px){.xs.g{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.xh{grid-column:1/-1}.xh+.card{grid-row:span 3}}
 @media(max-width:400px){.cg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.io button{margin:0}.io button+button{background:rgb(0 0 0/.25);color:#fff}
+#salF label{color:#fff;font-size:15px}#salF>div{display:flex;gap:8px}#salA{font-size:24px;font-weight:700;background:#fff;color:#161412;border:0}#salF button{margin:0;background:#161412;color:#fff;flex:none}#salF .ck{margin:6px 0 0}#salF .ck input{accent-color:#161412}
+.iot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.iot button{padding:10px 8px;text-align:start;font-weight:400;line-height:1.4}.iot span{display:block;font-size:13px;color:var(--mute)}.iot b{font-size:clamp(15px,4.6vw,19px);white-space:nowrap}.iot [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.in{color:var(--ok)}.out{color:var(--brick)}
+.tx>b{direction:ltr}.iot b{display:block;direction:ltr;text-align:right}
 </style>
 </head>
 <body>
@@ -207,7 +211,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 </main>
 
 <main class="band xs" id="vTx" hidden>
-  <div><input id="xq" type="search" placeholder="ابحث في المصروفات…" autocomplete="off" aria-label="ابحث في المصروفات"><div class="flt" id="xFlt"></div></div>
+  <div><div class="iot" id="xIO"></div><input id="xq" type="search" placeholder="ابحث في المصروفات…" autocomplete="off" aria-label="ابحث في المصروفات"><div class="flt" id="xFlt"></div></div>
   <div id="xList"></div>
 </main>
 
@@ -310,7 +314,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 
 <div class="sheet" id="sheetX"><form class="card" id="fX" novalidate>
   <div class="hd"><h2 id="xH">مصروف جديد</h2><button type="button" class="mini" data-close>إغلاق</button></div>
-  <div class="tw" id="xK"><button type="button" data-k="e">مصروف</button><button type="button" data-k="i">دخل</button></div>
+  <div class="tw" id="xK"><button type="button" data-k="e">خارج (مصروف)</button><button type="button" data-k="i">وارد (مرتب)</button></div>
   <input id="xAmt" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="المبلغ بالدينار"><div id="xPrev" role="status"></div>
   <div class="qk" id="xQk"></div>
   <div id="xCgW"><label>التصنيف</label><div class="cg" id="xCg"></div><div class="row" id="xNcW" hidden style="margin-top:8px;flex-wrap:nowrap"><input id="xNc" maxlength="18" placeholder="اسم التصنيف الجديد" aria-label="اسم التصنيف الجديد"><button type="button" id="xNcB">ضيف</button></div></div>
@@ -350,7 +354,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 3.0</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 3.1</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -599,7 +603,7 @@ const fixHit=(x,p)=>(x.k==='i'?S.inc:S.exp).find(e=>e.fx===x.id&&perOf(e.t)===p)
 const dL=t=>{const[y,m,d]=t.split('-').map(Number);return t===today?'اليوم':['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][new Date(y,m-1,d).getDay()]+' '+d+' '+MN[m-1]};
 const money=p=>{const ex=S.exp.filter(e=>perOf(e.t)===p),inc=S.inc.filter(e=>perOf(e.t)===p),dp=S.pays.filter(x=>x.n!=='مدفوع سابقاً'&&x.t&&perOf(x.t)===p),due=S.fix.filter(x=>x.k==='e'&&!fixHit(x,p)),exI=S.fix.filter(x=>x.k==='i'&&!fixHit(x,p));
   const r={ex,inc,sp:sum(ex),in:sum(inc),dp:sum(dp),due:sum(due),exI:sum(exI)};r.left=r.in-r.sp-r.dp;r.free=r.left-r.due;return r};
-let tab='Exp',P=null,xDay='',xCat='',xq='',xLim=40;
+let xKind='',tab='Exp',P=null,xDay='',xCat='',xq='',xLim=40;
 const nowP=()=>perOf(today);
 
 function renderX(){
@@ -610,9 +614,9 @@ function renderX(){
   const used=M.in?Math.min(100,(M.sp+M.dp)/M.in*100):0;
   $('#xHero').innerHTML=(M.in?`<div class="lb">${M.left<0?'صرفت أكثر من دخلك بـ':'فاضل معاك'}</div><div class="num">${f(Math.abs(M.left))}<small>د.ل</small></div><div class="mt2"><i style="width:${used}%"></i></div><p>مشى ${Math.round((M.sp+M.dp)/M.in*100)}% من دخل الشهر</p>`
       +(cur&&M.left>=0?`<div class="day">${M.free>0?`تقدر تصرف <b>${f(Math.floor(M.free/left))} د.ل</b> في اليوم، لمدة ${left} يوم`:'الباقي ما يغطيش الثابت اللي مازال'}${M.due?`<br><small>بعد ما حسبت ${f(M.due)} د.ل ثابت مازال ما اندفعش</small>`:''}</div>`:'')
-    :`<div class="lb">${cur?'صرفت هالشهر':'صرفت في الشهر هذا'}</div><div class="num">${f(M.sp+M.dp)}<small>د.ل</small></div><p>سجل مرتبك باش نحسبلك قداش فاضل وقداش تقدر تصرف في اليوم.</p><button data-x="inc">+ سجل دخل</button>`)
+    :`<div class="lb">${cur?'صرفت هالشهر':'صرفت في الشهر هذا'}</div><div class="num">${f(M.sp+M.dp)}<small>د.ل</small></div>${cur?`<form id="salF" novalidate><label for="salA">قداش مرتبك؟ نحسبلك الفاضل وصرف كل يوم</label><div><input id="salA" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><button>سجله</button></div><label class="ck"><input type="checkbox" id="salR" checked>ينزل كل شهر</label></form>`:''}`)
     +(M.exI&&cur?`<p style="margin-top:10px">مازال متوقع يدخلك ${f(M.exI)} د.ل</p>`:'')
-    +`<div class="k"><div><b>${f(M.in)}</b><span>دخل</span></div><div><b>${f(M.sp)}</b><span>مصروفات</span></div><div><b>${f(M.dp)}</b><span>سداد ديون</span></div></div>`;
+    +`<div class="k"><div><b>${f(M.in)}</b><span>وارد</span></div><div><b>${f(M.sp)}</b><span>مصروفات</span></div><div><b>${f(M.dp)}</b><span>سداد ديون</span></div></div><div class="io"><button data-x="inc">+ وارد</button><button data-x="out">− خارج</button></div>`;
   // categories
   const by={};for(const e of M.ex){const c=cat(e.c).id;by[c]=(by[c]||0)+ +e.a}
   const parts=cats().filter(c=>by[c.id]),R=80,C=2*Math.PI*R;let o=0;
@@ -651,26 +655,29 @@ function renderX(){
   $('#bkT').textContent=S.bk?`آخر نسخة: ${new Date(S.bk).toLocaleDateString('en-GB')}${old?' — صار وقت نسخة جديدة':''}`:old?'مازال ما خذيتش نسخة احتياطية':'';
 }
 function renderT(){
-  const all=[...S.exp.map(e=>({...e,k:'e'})),...S.inc.map(e=>({...e,k:'i'}))].filter(e=>xq?norm((e.n||'')+' '+(e.k==='e'?cat(e.c).n:'دخل')).includes(xq):perOf(e.t)===P).filter(e=>!xDay||xq||e.t===xDay).filter(e=>!xCat||(e.k==='e'&&cat(e.c).id===xCat)).sort((a,b)=>b.t.localeCompare(a.t)||(b.z||0)-(a.z||0));
-  $('#xFlt').innerHTML=(xCat?`<button data-x="clrC">${esc(cat(xCat).n)} ✕</button>`:'')+(xDay&&!xq?`<button data-x="clrD">${dL(xDay)} ✕</button>`:'')+(xq?`<span style="color:var(--mute);font-size:14px">البحث في كل الأشهر: ${all.length} نتيجة، مصروفاتها ${f(sum(all.filter(e=>e.k==='e')))} د.ل</span>`:'');
+  const all=[...S.exp.map(e=>({...e,k:'e'})),...S.inc.map(e=>({...e,k:'i'})),...S.pays.filter(x=>x.t&&x.n!=='مدفوع سابقاً').map(x=>({id:x.id,a:x.a,t:x.t,k:'d',n:(S.debts.find(d=>d.id===x.d)||{}).name||'دين'}))].filter(e=>!xKind||(xKind==='i')===(e.k==='i')).filter(e=>xq?norm((e.n||'')+' '+(e.k==='e'?cat(e.c).n:e.k==='d'?'سداد دين':'وارد دخل')).includes(xq):perOf(e.t)===P).filter(e=>!xDay||xq||e.t===xDay).filter(e=>!xCat||(e.k==='e'&&cat(e.c).id===xCat)).sort((a,b)=>b.t.localeCompare(a.t)||(b.z||0)-(a.z||0));
+  const M=money(P);$('#xIO').innerHTML=[['','الكل',M.left,'الفاضل'],['i','وارد',M.in,''],['o','خارج',M.sp+M.dp,'']].map(([k,n,v,l])=>`<button data-x="kind" data-id="${k}" aria-pressed="${k===xKind}"><span>${n}${l?` · ${l}`:''}</span><b class="${k==='i'?'in':k==='o'?'out':''}">${k==='i'?'+':k==='o'&&v?'−':''}${v<0?'−':''}${f(Math.abs(v))}</b></button>`).join('');
+  $('#xFlt').innerHTML=(xCat?`<button data-x="clrC">${esc(cat(xCat).n)} ✕</button>`:'')+(xDay&&!xq?`<button data-x="clrD">${dL(xDay)} ✕</button>`:'')+(xq?`<span style="color:var(--mute);font-size:14px">البحث في كل الأشهر: ${all.length} نتيجة، خارج ${f(sum(all.filter(e=>e.k!=='i')))} د.ل</span>`:'');
   let h='',last='';const vis=all.slice(0,xLim);
-  for(const e of vis){if(e.t!==last){const s=sum(all.filter(x=>x.t===e.t&&x.k==='e'));h+=(last?'</div>':'')+`<div class="dayh"><b>${dL(e.t)}${xq?' '+e.t.slice(0,4):''}</b><span>${s?f(s)+' د.ل':''}</span></div><div class="card txs">`;last=e.t}
-    const c=e.k==='i'?INC:cat(e.c);h+=`<button class="tx" data-x="edit" data-k="${e.k}" data-id="${e.id}">${ico(c)}<span><b>${esc(e.n||(e.k==='i'?'دخل':c.n))}</b><small>${e.k==='i'?'دخل':esc(c.n)} · ${e.w==='b'?'مصرف':'كاش'}${e.fx?' · ثابت':''}</small></span><b class="${e.k==='i'?'in':''}">${e.k==='i'?'+':''}${f(e.a)}</b></button>`}
+  for(const e of vis){if(e.t!==last){const s=sum(all.filter(x=>x.t===e.t&&x.k!=='i'));h+=(last?'</div>':'')+`<div class="dayh"><b>${dL(e.t)}${xq?' '+e.t.slice(0,4):''}</b><span>${s?'خارج '+f(s)+' د.ل':''}</span></div><div class="card txs">`;last=e.t}
+    const c=e.k==='i'?INC:e.k==='d'?{n:'سداد دين',ic:'debt',k:'var(--brick)'}:cat(e.c);h+=`<button class="tx" data-x="${e.k==='d'?'toDebt':'edit'}" data-k="${e.k}" data-id="${e.id}">${ico(c)}<span><b>${esc(e.n||(e.k==='i'?'وارد':c.n))}</b><small>${e.k==='i'?'وارد':esc(c.n)}${e.k==='d'?'':e.w==='b'?' · مصرف':' · كاش'}${e.fx?' · ثابت':''}</small></span><b class="${e.k==='i'?'in':''}">${e.k==='i'?'+':'−'}${f(e.a)}</b></button>`}
   $('#xList').innerHTML=h?h+'</div>'+(all.length>xLim?'<button class="mt" style="width:100%" data-x="moreT">عرض أكثر</button>':''):`<div class="empty">${xq?'ما لقيتش حاجة بالاسم هذا.':'ما فيش حركات هنا. اضغط + وسجل.'}</div>`;
 }
 const TT={Exp:'مصروفاتي',Tx:'الحركات',Debt:'ديوني',Set:'الإعدادات'};
 function go(t,keepY){tab=t;for(const k in TT)$('#v'+k).hidden=k!==t;$('#pnav').hidden=t!=='Exp'&&t!=='Tx';$('.top h1').textContent=TT[t];
   document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(!keepY)scrollTo(0,0)}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='Tx'){xCat='';xDay='';xLim=40;renderX()}go(b.dataset.tab)});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='Tx'){xKind='';xCat='';xDay='';xLim=40;renderX()}go(b.dataset.tab)});
 const setP=p=>{P=p>nowP()?nowP():p;xDay='';xLim=40;renderX()};
 $('#pPrev').onclick=()=>setP(addM(P,-1));$('#pNext').onclick=()=>setP(addM(P,1));
 $('#xq').addEventListener('input',e=>{xq=norm(e.target.value);xLim=40;renderT()});
 
+$('#xHero').addEventListener('submit',e=>{e.preventDefault();const a=num($('#salA').value);if(!(a>0)){$('#salA').focus();return}
+  keep();const en={id:uid(),z:Date.now(),a,n:'مرتب',t:today,w:'b'};if($('#salR').checked){en.fx=uid();S.fix.push({id:en.fx,k:'i',a,n:'مرتب',c:'tag',day:+today.slice(8),w:'b'})}S.inc.push(en);document.activeElement.blur();save();toast(`وارد ${f(a)} د.ل — مرتب`)});
 // ---- add / edit sheet ----
 let X={};
 const press=(box,k,v)=>document.querySelectorAll(box+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));
 function drawX(){const e=X.k==='e',fixM=X.m==='fix';press('#xK','k',X.k);press('#xW','w',X.w);
-  $('#xH').textContent=fixM?(X.id?'تعديل الثابت':'ثابت كل شهر'):X.id?(e?'تعديل المصروف':'تعديل الدخل'):e?'مصروف جديد':'دخل جديد';
+  $('#xH').textContent=fixM?(X.id?'تعديل الثابت':'ثابت كل شهر'):X.id?(e?'تعديل الخارج':'تعديل الوارد'):e?'خارج جديد':'وارد جديد';
   $('#xK').hidden=!!X.id;$('#xCgW').hidden=!e;$('#xNl').textContent=e?'على شن؟ (اختياري)':'منين؟ (مرتب، شغل…)';
   $('#xTW').hidden=fixM;$('#xDW').hidden=!fixM;$('#xFW').hidden=fixM||!!X.id;$('#xMore').hidden=fixM||!!X.id;$('#xDel').hidden=!X.id;$('#xDel').textContent='حذف';
   $('#xCg').innerHTML=cats().map(c=>`<button type="button" style="--k:${c.k}" data-c="${esc(c.id)}" aria-pressed="${c.id===X.c}">${ico(c)}${esc(c.n)}</button>`).join('')+`<button type="button" data-c="+" style="--k:var(--c9)">${ico({ic:'plus',k:'var(--c9)'})}جديد</button>`;
@@ -702,15 +709,17 @@ function saveX(more){const a=num($('#xAmt').value),n=$('#xN').value.trim();
     P=perOf(t)>nowP()?nowP():perOf(t)}
   save();
   const M=money(P),l=!inc&&X.m!=='fix'&&+S.lim[X.c],v=l?sum(M.ex.filter(e=>cat(e.c).id===X.c)):0;
-  const ms=X.id?'تم التعديل':X.m==='fix'?'انضاف للثابت':inc?`دخل ${f(a)} د.ل`:l&&v>l?`سجلت ${f(a)}، وفت حد «${cat(X.c).n}» بـ ${f(v-l)} د.ل`:`سجلت ${f(a)} د.ل في «${cat(X.c).n}»`;
+  const ms=X.id?'تم التعديل':X.m==='fix'?'انضاف للثابت':inc?`وارد ${f(a)} د.ل`:l&&v>l?`سجلت ${f(a)}، وفت حد «${cat(X.c).n}» بـ ${f(v-l)} د.ل`:`سجلت ${f(a)} د.ل في «${cat(X.c).n}»`;
   if(more){const{k,c,w}=X,t=$('#xT').value;openX({k,c,w,t});X.cm=0;$('#xPrev').textContent='✓ '+ms}else{closeS();toast(ms)}}
 $('#fX').onsubmit=e=>{e.preventDefault();saveX()};$('#xMore').onclick=()=>saveX(true);
 $('#xDel').onclick=()=>{keep();const k=X.m==='fix'?'fix':X.k==='i'?'inc':'exp';S[k]=S[k].filter(x=>x.id!==X.id);closeS();save();toast('تم الحذف')};
 let cId='';
 $('#fC').onsubmit=e=>{e.preventDefault();const v=$('#cL').value.trim(),a=num(v);if(v&&!(a>=0)){$('#cL').focus();return}keep();if(a>0)S.lim[cId]=a;else delete S.lim[cId];closeS();save();toast(a>0?`حد «${cat(cId).n}» ${f(a)} د.ل في الشهر`:'شلت الحد')};
-$('#cShow').onclick=()=>{closeS();xCat=cId;xDay='';xLim=40;renderX();go('Tx')};
+$('#cShow').onclick=()=>{closeS();xKind='';xCat=cId;xDay='';xLim=40;renderX();go('Tx')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,id=b.dataset.id;
-  if(a==='inc')openX({k:'i'});
+  if(a==='inc')openX({k:'i'});else if(a==='out')openX({k:'e'});
+  else if(a==='kind'){xKind=id;xLim=40;renderT()}
+  else if(a==='toDebt')go('Debt');
   else if(a==='cat'){cId=id;const c=cat(id),v=sum(money(P).ex.filter(e=>cat(e.c).id===id));$('#cH').textContent=c.n;$('#cI').textContent=`صرفت ${f(v)} د.ل في ${mL(P)}`;$('#cL').value=S.lim[id]||'';openS('#sheetC')}
   else if(a==='day'){xDay=xDay===id?'':id;renderX()}
   else if(a==='per')setP(id);
@@ -763,7 +772,7 @@ lock();
 }
 </script>
 <script>
-{const V='3.0';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+{const V='3.1';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>
