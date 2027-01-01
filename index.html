@@ -275,6 +275,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <section class="band" style="padding-top:0">
   <div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">الدائنين</h2><div class="row"><button class="ghost" data-act="pay">+ دفعة</button><button class="pri" data-act="add">+ دين جديد</button></div></div>
   <input id="q" type="search" placeholder="🔍 ابحث بالاسم…" autocomplete="off" style="margin-bottom:12px">
+  <div class="seg" id="dView" style="margin-bottom:12px"><button data-dv="">ضروري ومدايبا</button><button data-dv="s">من الأصغر للأكبر</button></div>
   <div id="dups"></div>
   <div class="debts" id="debts"></div>
 </section>
@@ -369,7 +370,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.4</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.5</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -504,9 +505,11 @@ function render(){
     return`<div class="dr${b<=0.004?' closed':''}${op?' op':''}"><button class="dh" data-act="tog" data-id="${d.id}" aria-expanded="${op}"><span class="dn"><b>${esc(d.name)}</b>${d.note?`<small>${esc(d.note)}</small>`:''}</span><span class="da"><b>${b<=0.004?'خالص ✓':f(b)}</b><small>${p>0.5?Math.round(p)+'% مدفوع':'د.ل'}</small></span></button>
     <div class="bar"><i style="width:${p}%"></i></div>
     ${op?`<div class="ex"><p>من أصل ${f(T)} د.ل${na?` (انضاف عليه ${na} مرة)`:''} · دفعت ${f(paid(d.id))}${+d.min?' · قسط '+f(d.min):''}${okYM(d.due)?' · قبل '+mL(d.due):''}</p>
-    <div class="acts"><button class="pri" data-act="pay" data-id="${d.id}">دفعة</button><button data-act="edit" data-id="${d.id}">تعديل</button>${S.strat==='order'?`<button data-act="up" data-i="${i}" aria-label="أولوية أعلى">↑</button><button data-act="down" data-i="${i}" aria-label="أولوية أقل">↓</button>`:''}<button data-act="del" data-id="${d.id}">حذف</button></div></div>`:''}</div>`};
-  $('#debts').innerHTML=S.debts.length?[0,1,2,3].map(c=>{const L=S.debts.map((d,i)=>[d,i]).filter(([d])=>+(d.cat??3)===c&&(!q||norm(d.name).includes(q)||norm(d.note).includes(q)));if(!L.length)return'';
-    return`<div class="card gc"><div class="grp"><span><i style="background:${CC[c]}"></i>${CN[c]}</span><small>${L.length} · ${f(L.reduce((a,[d])=>a+bal(d),0))} د.ل</small></div>`+L.map(([d,i])=>card(d,i)).join('')+'</div>'}).join('')
+    <div class="acts"><button class="pri" data-act="pay" data-id="${d.id}">دفعة</button><button data-act="edit" data-id="${d.id}">تعديل</button>${S.strat==='order'&&i>=0?`<button data-act="up" data-i="${i}" aria-label="أولوية أعلى">↑</button><button data-act="down" data-i="${i}" aria-label="أولوية أقل">↓</button>`:''}<button data-act="del" data-id="${d.id}">حذف</button></div></div>`:''}</div>`};
+  const flat=S.dv==='s';$('#dView').style.display=S.debts.length>1?'':'none';document.querySelectorAll('#dView button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.dv==='s')===flat));
+  const FL=flat?S.debts.map(d=>[d,-1]).filter(([d])=>!q||norm(d.name).includes(q)||norm(d.note).includes(q)).sort(([a],[b])=>(bal(a)<=0.004)-(bal(b)<=0.004)||bal(a)-bal(b)):[],FO=FL.filter(([d])=>bal(d)>0.004);
+  $('#debts').innerHTML=S.debts.length?(flat?(FL.length?`<div class="card gc" style="grid-column:1/-1"><div class="grp"><span>من الأصغر للأكبر</span><small>${FO.length} · ${f(FO.reduce((a,[d])=>a+bal(d),0))} د.ل</small></div>`+FL.map(([d,i])=>card(d,i)).join('')+'</div>':''):[0,1,2,3].map(c=>{const L=S.debts.map((d,i)=>[d,i]).filter(([d])=>+(d.cat??3)===c&&(!q||norm(d.name).includes(q)||norm(d.note).includes(q)));if(!L.length)return'';
+    return`<div class="card gc"><div class="grp"><span><i style="background:${CC[c]}"></i>${CN[c]}</span><small>${L.length} · ${f(L.reduce((a,[d])=>a+bal(d),0))} د.ل</small></div>`+L.map(([d,i])=>card(d,i)).join('')+'</div>'}).join(''))
     +(q&&!S.debts.some(d=>norm(d.name).includes(q)||norm(d.note).includes(q))?`<div class="card empty" style="grid-column:1/-1">ما لقيتش «${esc($('#q').value)}» <div class="row mt" style="justify-content:center"><button class="pri" data-act="addq">+ سجله كدين جديد</button></div></div>`:'')
     :`<div class="card empty">ما فيش ديون مسجلة. <div class="row mt" style="justify-content:center"><button class="pri" data-act="add">+ ضيف أول دين</button><button data-act="demo">جرب بمثال</button></div></div>`;
 
@@ -523,6 +526,7 @@ function render(){
 }
 
 let snap=null,tt;
+$('#dView').onclick=e=>{const b=e.target.closest('[data-dv]');if(b){S.dv=b.dataset.dv;save()}};
 $('#more').onclick=()=>{showAll=!showAll;render()};
 function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),6000)}
 const keep=()=>snap=JSON.stringify(S);
@@ -811,7 +815,7 @@ lock();
 }
 </script>
 <script>
-{const V='4.4';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+{const V='4.5';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>
