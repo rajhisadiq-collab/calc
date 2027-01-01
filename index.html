@@ -166,6 +166,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 #salF label{color:#fff;font-size:15px}#salF>div{display:flex;gap:8px}#salA{font-size:24px;font-weight:700;background:#fff;color:#161412;border:0}#salF button{margin:0;background:#161412;color:#fff;flex:none}#salF .ck{margin:6px 0 0}#salF .ck input{accent-color:#161412}
 .iot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.iot button{padding:10px 8px;text-align:start;font-weight:400;line-height:1.4}.iot span{display:block;font-size:13px;color:var(--mute)}.iot b{font-size:clamp(15px,4.6vw,19px);white-space:nowrap}.iot [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.in{color:var(--ok)}.out{color:var(--brick)}
 .tx>b{direction:ltr}.iot b{display:block;direction:ltr;text-align:right}
+.io .wd{grid-column:1/-1;background:none!important;border:1px solid rgb(255 255 255/.45)!important}
 </style>
 </head>
 <body>
@@ -332,6 +333,13 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <div class="row mt"><button class="pri" type="submit" style="flex:1">حفظ الحد</button><button type="button" id="cShow">اعرض مصروفاته</button></div>
 </form></div>
 
+<div class="sheet" id="sheetW"><form class="card" id="fW" novalidate>
+  <div class="hd"><h2>حركات الويدجت</h2><button type="button" class="mini" data-close>إغلاق</button></div>
+  <p id="wMsg" role="status" style="margin:0 0 10px;color:var(--mute)">في الويدجت اضغط «انقل للتطبيق»، بعدها «انسخ الحركات»، والصق النص هنا.</p>
+  <textarea id="wTxt" rows="3" aria-label="نص حركات الويدجت"></textarea>
+  <div class="row mt"><button class="pri" type="submit" style="flex:1">دخلها</button></div>
+</form></div>
+
 <div class="sheet" id="sheetD"><form class="card" id="fD">
   <h2 id="fDh">دين جديد</h2>
   <label for="dName">اسم الدائن</label><input id="dName" required maxlength="60" autocomplete="off">
@@ -354,7 +362,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 3.1</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 3.2</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -616,7 +624,7 @@ function renderX(){
       +(cur&&M.left>=0?`<div class="day">${M.free>0?`تقدر تصرف <b>${f(Math.floor(M.free/left))} د.ل</b> في اليوم، لمدة ${left} يوم`:'الباقي ما يغطيش الثابت اللي مازال'}${M.due?`<br><small>بعد ما حسبت ${f(M.due)} د.ل ثابت مازال ما اندفعش</small>`:''}</div>`:'')
     :`<div class="lb">${cur?'صرفت هالشهر':'صرفت في الشهر هذا'}</div><div class="num">${f(M.sp+M.dp)}<small>د.ل</small></div>${cur?`<form id="salF" novalidate><label for="salA">قداش مرتبك؟ نحسبلك الفاضل وصرف كل يوم</label><div><input id="salA" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><button>سجله</button></div><label class="ck"><input type="checkbox" id="salR" checked>ينزل كل شهر</label></form>`:''}`)
     +(M.exI&&cur?`<p style="margin-top:10px">مازال متوقع يدخلك ${f(M.exI)} د.ل</p>`:'')
-    +`<div class="k"><div><b>${f(M.in)}</b><span>وارد</span></div><div><b>${f(M.sp)}</b><span>مصروفات</span></div><div><b>${f(M.dp)}</b><span>سداد ديون</span></div></div><div class="io"><button data-x="inc">+ وارد</button><button data-x="out">− خارج</button></div>`;
+    +`<div class="k"><div><b>${f(M.in)}</b><span>وارد</span></div><div><b>${f(M.sp)}</b><span>مصروفات</span></div><div><b>${f(M.dp)}</b><span>سداد ديون</span></div></div><div class="io"><button data-x="inc">+ وارد</button><button data-x="out">− خارج</button><button data-x="wid" class="wd">جيب من الويدجت</button></div>`;
   // categories
   const by={};for(const e of M.ex){const c=cat(e.c).id;by[c]=(by[c]||0)+ +e.a}
   const parts=cats().filter(c=>by[c.id]),R=80,C=2*Math.PI*R;let o=0;
@@ -673,6 +681,14 @@ $('#xq').addEventListener('input',e=>{xq=norm(e.target.value);xLim=40;renderT()}
 
 $('#xHero').addEventListener('submit',e=>{e.preventDefault();const a=num($('#salA').value);if(!(a>0)){$('#salA').focus();return}
   keep();const en={id:uid(),z:Date.now(),a,n:'مرتب',t:today,w:'b'};if($('#salR').checked){en.fx=uid();S.fix.push({id:en.fx,k:'i',a,n:'مرتب',c:'tag',day:+today.slice(8),w:'b'})}S.inc.push(en);document.activeElement.blur();save();toast(`وارد ${f(a)} د.ل — مرتب`)});
+// ---- entries from the phone widget: "W1:time-amount-category_..." (base 36, amount x100). Known ids are skipped ----
+function takeW(txt){const m=/W1:([0-9a-z_-]+)/.exec(String(txt||''));if(!m)return -1;const known=new Set([...(S.wd||[]),...S.exp.map(e=>e.id)]),add=[];
+  for(const x of m[1].split('_')){const q=/^([0-9a-z]{6,10})-([0-9a-z]{1,8})-([0-8])$/.exec(x);if(!q)continue;const id='w'+q[1],ms=parseInt(q[1],36),a=parseInt(q[2],36)/100,d=new Date(ms);
+    if(known.has(id)||!(a>0)||!(ms>1.6e12&&ms<=Date.now()+864e5))continue;known.add(id);add.push({id,z:ms,a,c:CATS[+q[3]].id,n:'',t:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),w:'c'})}
+  if(add.length){keep();S.exp.push(...add);S.wd=[...(S.wd||[]),...add.map(e=>e.id)].slice(-500);P=null;save()}
+  toast(add.length?`دخلت ${add.length} حركة من الويدجت، مجموعها ${f(sum(add))} د.ل`:'كل حركات الويدجت موجودة من قبل');return add.length}
+async function fromW(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(takeW(t)<0){$('#wTxt').value='';openS('#sheetW');$('#wTxt').focus()}}
+$('#fW').onsubmit=e=>{e.preventDefault();const t=$('#wTxt').value;if(/W1:/.test(t)){closeS();takeW(t)}else $('#wMsg').textContent='النص هذا مش من الويدجت'};
 // ---- add / edit sheet ----
 let X={};
 const press=(box,k,v)=>document.querySelectorAll(box+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));
@@ -719,7 +735,7 @@ $('#cShow').onclick=()=>{closeS();xKind='';xCat=cId;xDay='';xLim=40;renderX();go
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,id=b.dataset.id;
   if(a==='inc')openX({k:'i'});else if(a==='out')openX({k:'e'});
   else if(a==='kind'){xKind=id;xLim=40;renderT()}
-  else if(a==='toDebt')go('Debt');
+  else if(a==='toDebt')go('Debt');else if(a==='wid')fromW();
   else if(a==='cat'){cId=id;const c=cat(id),v=sum(money(P).ex.filter(e=>cat(e.c).id===id));$('#cH').textContent=c.n;$('#cI').textContent=`صرفت ${f(v)} د.ل في ${mL(P)}`;$('#cL').value=S.lim[id]||'';openS('#sheetC')}
   else if(a==='day'){xDay=xDay===id?'':id;renderX()}
   else if(a==='per')setP(id);
@@ -772,7 +788,7 @@ lock();
 }
 </script>
 <script>
-{const V='3.1';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+{const V='3.2';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>
