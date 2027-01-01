@@ -364,7 +364,7 @@ body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   <div class="row mt"><button class="pri" type="submit">حفظ الدفعة</button><button type="button" class="ghost" data-close>إلغاء</button></div>
 </form></div>
 
-<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.0</p>
+<p style="text-align:center;color:var(--mute);font-size:12px;margin:0">إصدار 4.1</p>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">تراجع</button></div>
 
 <script>
@@ -693,7 +693,7 @@ function takeW(txt){const m=/W1:([0-9a-z_-]+)/.exec(String(txt||''));if(!m)retur
     if(known.has(id)||!(a>0)||!(ms>1.6e12&&ms<=Date.now()+864e5))continue;known.add(id);add.push({id,z:ms,a,c:WCODE[+q[3]],n:'',t:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),w:'c'})}
   if(add.length){keep();S.exp.push(...add);S.wd=[...(S.wd||[]),...add.map(e=>e.id)].slice(-500);P=null;save()}
   toast(add.length?`دخلت ${add.length} حركة من الويدجت، مجموعها ${f(sum(add))} د.ل`:'كل حركات الويدجت موجودة من قبل');return add.length}
-const FB='https://shkuba-5ced5-default-rtdb.europe-west1.firebasedatabase.app/x/',LINK=!/claude/.test(location.hostname);
+const FB='https://calu-88301-default-rtdb.europe-west1.firebasedatabase.app/x/',LINK=!/claude/.test(location.hostname);
 let wst='',pulling=false;
 function takeAny(t){const m=/P1:([0-9a-z]{28,40})/.exec(String(t||''));if(!m)return takeW(t);S.wk=m[1];save();toast('تم الربط ✓ أي خارج في الويدجت يتسجل هنا طول');pull();return 1}
 async function fromW(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(takeAny(t)<0){$('#wTxt').value='';openS('#sheetW');$('#wTxt').focus()}}
@@ -815,7 +815,7 @@ lock();
 }
 </script>
 <script>
-{const V='4.0';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+{const V='4.1';const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==V&&new URLSearchParams(location.search).get('v')!==j.v)location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
 chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});}
 </script>
 </body>
